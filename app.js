@@ -1,17 +1,15 @@
 (function () {
   document.documentElement.classList.add('js');
-  const STORAGE_KEY = 'wisuda_wirausaha_state_v1';
+  const STORAGE_KEY = 'wisuda_wirausaha_state_v2';
   const isConsoleMode = new URLSearchParams(window.location.search).get('mode') === 'operator';
 
-  let originalData = Array.isArray(window.WISUDA_DATA) ? window.WISUDA_DATA.slice() : [];
-  let graduates = originalData.slice();
+  const graduates = Array.isArray(window.WISUDA_DATA) ? window.WISUDA_DATA.slice() : [];
 
   // Slide index: -1 = Cover, 0..N-1 = Graduate, N = Closing
   let state = {
     index: -1,
     showPoster: true,
     blackout: false,
-    sortBy: 'original',
   };
 
   let hudPinnedHidden = false;
@@ -41,14 +39,9 @@
 
   function applyRemoteState(incoming) {
     if (!incoming || typeof incoming.index !== 'number') return;
-    const sortChanged = incoming.sortBy && incoming.sortBy !== state.sortBy;
     state.index = Math.max(-1, Math.min(graduates.length, incoming.index));
     if (typeof incoming.showPoster === 'boolean') state.showPoster = incoming.showPoster;
     if (typeof incoming.blackout === 'boolean') state.blackout = incoming.blackout;
-    if (sortChanged) {
-      state.sortBy = incoming.sortBy;
-      applySort(state.sortBy, false);
-    }
     render();
   }
 
@@ -119,33 +112,6 @@
     });
   }
 
-  function applySort(mode, shouldBroadcast = true) {
-    state.sortBy = mode;
-    const currentId = state.index >= 0 && state.index < graduates.length ? graduates[state.index].id : null;
-
-    graduates = originalData.slice();
-    if (mode === 'name') {
-      graduates.sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
-    } else if (mode === 'prodi') {
-      graduates.sort((a, b) => a.prodi.localeCompare(b.prodi, 'id') || a.nama.localeCompare(b.nama, 'id'));
-    } else if (mode === 'usaha') {
-      graduates.sort((a, b) => a.namaUsaha.localeCompare(b.namaUsaha, 'id'));
-    }
-
-    if (currentId !== null) {
-      const newIdx = graduates.findIndex((g) => g.id === currentId);
-      if (newIdx !== -1) state.index = newIdx;
-    }
-
-    const sortSel = document.getElementById('sortSelect');
-    const cSortSel = document.getElementById('cSortSelect');
-    if (sortSel) sortSel.value = mode;
-    if (cSortSel) cSortSel.value = mode;
-
-    render();
-    if (shouldBroadcast) broadcastState();
-  }
-
   function goTo(newIdx) {
     const clamped = Math.max(-1, Math.min(graduates.length, newIdx));
     if (clamped === state.index && !state.blackout) return;
@@ -203,14 +169,10 @@
     gradInitials: document.getElementById('gradInitials'),
     gradNim: document.getElementById('gradNim'),
     gradProdi: document.getElementById('gradProdi'),
-    gradNumber: document.getElementById('gradNumber'),
     gradName: document.getElementById('gradName'),
     gradBidang: document.getElementById('gradBidang'),
     gradUsaha: document.getElementById('gradUsaha'),
-    gradDeskripsi: document.getElementById('gradDeskripsi'),
-    gradMeta: document.getElementById('gradMeta'),
     gradPoster: document.getElementById('gradPoster'),
-    gradPosterFallback: document.getElementById('gradPosterFallback'),
     posterCard: document.getElementById('posterCard'),
     posterModal: document.getElementById('posterModal'),
     posterModalImg: document.getElementById('posterModalImg'),
@@ -219,14 +181,13 @@
     jumpDrawer: document.getElementById('jumpDrawer'),
     searchInput: document.getElementById('searchInput'),
     drawerList: document.getElementById('drawerList'),
-    btnLayout: document.getElementById('btnLayout'),
   };
 
   function renderStage(animate = false) {
+    const totalStr = String(graduates.length).padStart(2, '0');
     el.totalGraduatesCount.textContent = String(graduates.length);
     if (el.closingCount) el.closingCount.textContent = String(graduates.length);
     el.blackoutOverlay.classList.toggle('hidden', !state.blackout);
-    el.btnLayout.textContent = state.showPoster ? 'Poster aktif' : 'Poster mati';
 
     el.coverSlide.classList.remove('active');
     el.graduateSlide.classList.remove('active');
@@ -234,16 +195,15 @@
 
     if (state.index < 0) {
       el.coverSlide.classList.add('active');
-      el.slideCounter.textContent = 'Standby';
+      el.slideCounter.textContent = `00 / ${totalStr}`;
       el.stageProgressFill.style.transform = 'scaleX(0)';
     } else if (state.index >= graduates.length) {
       el.closingSlide.classList.add('active');
-      el.slideCounter.textContent = 'Selesai';
+      el.slideCounter.textContent = `${totalStr} / ${totalStr}`;
       el.stageProgressFill.style.transform = 'scaleX(1)';
     } else {
       const g = graduates[state.index];
       const numStr = String(state.index + 1).padStart(2, '0');
-      const totalStr = String(graduates.length).padStart(2, '0');
       const ratio = (state.index + 1) / Math.max(1, graduates.length);
 
       el.slideCounter.textContent = `${numStr} / ${totalStr}`;
@@ -254,40 +214,15 @@
       el.gradProdi.textContent = g.prodi;
       el.gradUsaha.textContent = g.namaUsaha || 'Usaha Mandiri';
       el.gradBidang.textContent = g.bidangUsaha || 'Wirausaha';
-      el.gradDeskripsi.textContent = g.deskripsi || 'Usaha rintisan mahasiswa wirausaha Universitas AMIKOM Yogyakarta.';
+      el.gradBidang.classList.toggle('hidden', !g.bidangUsaha);
       el.gradInitials.textContent = getInitials(g.nama);
 
-      // Build clean metadata definition list
-      el.gradMeta.innerHTML = '';
-      const metaItems = [];
-      if (g.medsos) {
-        const cleanMed = g.medsos.replace(/https?:\/\/(www\.)?/gi, '').slice(0, 42);
-        metaItems.push({ label: 'Media sosial', val: cleanMed });
-      }
-      if (g.website) {
-        const cleanWeb = g.website.replace(/https?:\/\/(www\.)?/gi, '').slice(0, 36);
-        metaItems.push({ label: 'Website', val: cleanWeb });
-      }
-      if (g.legalitas) {
-        metaItems.push({ label: 'Legalitas', val: g.legalitas });
-      }
-
-      el.gradMeta.classList.toggle('hidden', metaItems.length === 0);
-      metaItems.slice(0, 3).forEach((m) => {
-        const pair = document.createElement('div');
-        pair.className = 'meta-pair';
-        pair.innerHTML = `<dt>${escapeHtml(m.label)}</dt><dd>${escapeHtml(m.val)}</dd>`;
-        el.gradMeta.appendChild(pair);
-      });
-
-      // Photo
       setImageWithFallback(el.gradPhoto, el.gradPhotoFallback, g.photoLocal, g.photoFallback);
 
-      // Poster
       const hasPoster = Boolean(g.posterLocal || g.posterFallback);
       el.graduateSlide.classList.toggle('no-poster', !state.showPoster || !hasPoster);
       if (state.showPoster && hasPoster) {
-        setImageWithFallback(el.gradPoster, el.gradPosterFallback, g.posterLocal, g.posterFallback, () => {
+        setImageWithFallback(el.gradPoster, null, g.posterLocal, g.posterFallback, () => {
           el.graduateSlide.classList.add('no-poster');
         });
       }
@@ -316,7 +251,7 @@
       coverBtn.innerHTML = `
         <div class="drawer-item-info">
           <div class="drawer-item-name">Halaman cover</div>
-          <div class="drawer-item-sub">Tampilan pembuka sebelum wisudawan pertama</div>
+          <div class="drawer-item-sub">Tampilan pembuka</div>
         </div>
         <span class="drawer-item-num">00</span>
       `;
@@ -336,7 +271,7 @@
         <img class="drawer-thumb" src="${escapeHtml(thumbSrc)}" width="40" height="50" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
         <div class="drawer-item-info">
           <div class="drawer-item-name">${escapeHtml(g.nama)}</div>
-          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)}, ${escapeHtml(g.prodi)}</div>
+          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)}</div>
         </div>
         <span class="drawer-item-num">${String(idx + 1).padStart(2, '0')}</span>
       `;
@@ -388,7 +323,7 @@
           el.stageApp.classList.add('cursor-hidden');
         }
       }
-    }, 3000);
+    }, 2500);
   }
 
   function toggleFullscreen() {
@@ -400,14 +335,14 @@
   }
 
   // ==========================================
-  // OPERATOR CONSOLE VIEW RENDERING
+  // OPERATOR CONSOLE VIEW
   // ==========================================
   function renderPreviewCard(container, idx) {
     if (idx < 0) {
       container.innerHTML = `
         <div class="preview-meta">
           <h3>Halaman cover</h3>
-          <p>Wisuda Wirausaha, Universitas AMIKOM Yogyakarta</p>
+          <p>Wisuda Wirausaha</p>
           <span>Siap memulai presentasi</span>
         </div>
       `;
@@ -447,7 +382,7 @@
     const statusEl = document.getElementById('consoleStatus');
     if (statusEl) {
       statusEl.textContent = state.blackout
-        ? 'Layar sedang gelap'
+        ? 'Layar gelap'
         : state.index < 0
           ? 'Cover aktif'
           : state.index >= graduates.length
@@ -467,7 +402,7 @@
         <img class="drawer-thumb" src="${escapeHtml(getPhotoSrc(g))}" width="40" height="50" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
         <div class="drawer-item-info">
           <div class="drawer-item-name">${escapeHtml(g.nama)}</div>
-          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)}, ${escapeHtml(g.prodi)}</div>
+          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)}</div>
         </div>
         <span class="drawer-item-num">${String(idx + 1).padStart(2, '0')}</span>
       `;
@@ -485,74 +420,7 @@
   }
 
   // ==========================================
-  // CSV IMPORT
-  // ==========================================
-  function parseCSVText(str) {
-    const rows = [];
-    let row = [], field = '', inQuotes = false;
-    for (let i = 0; i < str.length; i++) {
-      const c = str[i], n = str[i + 1];
-      if (inQuotes) {
-        if (c === '"' && n === '"') { field += '"'; i++; }
-        else if (c === '"') { inQuotes = false; }
-        else { field += c; }
-      } else {
-        if (c === '"') { inQuotes = true; }
-        else if (c === ',') { row.push(field); field = ''; }
-        else if (c === '\r' && n === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; }
-        else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
-        else { field += c; }
-      }
-    }
-    if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-    return rows;
-  }
-
-  function extractDriveId(url) {
-    if (!url) return null;
-    const m1 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (m1) return m1[1];
-    const m2 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    if (m2) return m2[1];
-    return null;
-  }
-
-  function handleCsvUpload(file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const rows = parseCSVText(String(reader.result || ''));
-      if (rows.length < 2) return;
-      const parsed = rows.slice(1).filter((r) => r[2] && r[2].trim()).map((r, idx) => {
-        const posterId = extractDriveId(r[19] || '');
-        const photoId = extractDriveId(r[20] || '');
-        return {
-          id: idx + 1,
-          nama: (r[2] || '').trim(),
-          nim: (r[3] || '').trim(),
-          prodi: (r[4] || '').trim(),
-          namaUsaha: (r[9] || '').trim(),
-          bidangUsaha: (r[10] || '').trim(),
-          legalitas: (r[12] || '').trim(),
-          website: (r[16] || '').trim(),
-          medsos: (r[17] || '').trim(),
-          deskripsi: (r[18] || '').trim(),
-          photoLocal: '',
-          posterLocal: '',
-          photoFallback: photoId ? `https://lh3.googleusercontent.com/d/${photoId}=w1000` : '',
-          posterFallback: posterId ? `https://lh3.googleusercontent.com/d/${posterId}=w1400` : '',
-        };
-      });
-      if (parsed.length > 0) {
-        originalData = parsed;
-        state.index = -1;
-        applySort(state.sortBy);
-      }
-    };
-    reader.readAsText(file, 'utf-8');
-  }
-
-  // ==========================================
-  // EVENT LISTENERS
+  // EVENTS & SHORTCUTS
   // ==========================================
   function bindEvents() {
     if (isConsoleMode) {
@@ -566,19 +434,13 @@
       document.getElementById('cBtnBlackout').onclick = toggleBlackout;
       document.getElementById('cBtnLayout').onclick = togglePosterLayout;
       document.getElementById('cSearchInput').oninput = renderConsole;
-      document.getElementById('cSortSelect').onchange = (e) => applySort(e.target.value);
     } else {
       document.getElementById('btnStart').onclick = () => goTo(0);
-      document.getElementById('btnCoverList').onclick = () => toggleDrawer(true);
       document.getElementById('btnBackCover').onclick = () => goTo(-1);
-
-      document.getElementById('btnCover').onclick = () => goTo(-1);
       document.getElementById('btnPrev').onclick = prevSlide;
       document.getElementById('btnNext').onclick = nextSlide;
       document.getElementById('btnDrawer').onclick = () => toggleDrawer();
       document.getElementById('closeDrawer').onclick = () => toggleDrawer(false);
-      document.getElementById('btnLayout').onclick = togglePosterLayout;
-      document.getElementById('btnBlackout').onclick = toggleBlackout;
       document.getElementById('btnFullscreen').onclick = toggleFullscreen;
       document.getElementById('btnOpenConsole').onclick = () => {
         const url = `${window.location.href.split('?')[0]}?mode=operator`;
@@ -597,11 +459,6 @@
         } else if (e.key === 'Escape') {
           toggleDrawer(false);
         }
-      };
-
-      document.getElementById('sortSelect').onchange = (e) => applySort(e.target.value);
-      document.getElementById('csvFileInput').onchange = (e) => {
-        if (e.target.files && e.target.files[0]) handleCsvUpload(e.target.files[0]);
       };
 
       window.addEventListener('mousemove', showHudTemporarily);
@@ -668,10 +525,9 @@
       state.index = Math.max(-1, Math.min(graduates.length, saved.index));
       if (typeof saved.showPoster === 'boolean') state.showPoster = saved.showPoster;
       if (typeof saved.blackout === 'boolean') state.blackout = saved.blackout;
-      if (saved.sortBy) state.sortBy = saved.sortBy;
     }
   } catch (e) {}
 
   bindEvents();
-  applySort(state.sortBy, false);
+  render();
 })();

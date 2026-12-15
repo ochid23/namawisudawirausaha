@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Presentasi operator panggung Wisuda Wirausaha Universitas AMIKOM Yogyakarta." />
+  <meta name="description" content="Presentasi panggung Wisuda Wirausaha Universitas AMIKOM Yogyakarta." />
   <title>Wisuda Wirausaha, Universitas AMIKOM Yogyakarta</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,10 +16,9 @@
     <header class="stage-header">
       <div class="brand-lockup">
         <span class="brand-wordmark">Wisuda Wirausaha</span>
-        <span class="brand-rule" aria-hidden="true"></span>
         <span class="brand-inst">Universitas AMIKOM Yogyakarta</span>
       </div>
-      <div id="slideCounter" class="slide-counter" role="status" aria-live="polite">Standby</div>
+      <div id="slideCounter" class="slide-counter" role="status" aria-live="polite">00 / 42</div>
     </header>
 
     <main id="slideViewport" class="slide-viewport">
@@ -28,61 +27,53 @@
         <div class="cover-grid">
           <div class="cover-copy">
             <h1 class="cover-title">Wisuda Wirausaha</h1>
-            <p class="cover-subtitle">Pengukuhan pengusaha muda Universitas AMIKOM Yogyakarta.</p>
+            <p class="cover-subtitle">Universitas AMIKOM Yogyakarta</p>
             <div class="cover-actions">
               <button type="button" id="btnStart" class="btn btn-primary">Mulai presentasi</button>
-              <button type="button" id="btnCoverList" class="btn btn-secondary">Daftar wisudawan</button>
             </div>
           </div>
 
           <div class="cover-metric">
-            <div id="totalGraduatesCount" class="cover-figure">44</div>
-            <p class="cover-figure-label">wisudawan wirausaha</p>
+            <div id="totalGraduatesCount" class="cover-figure">42</div>
+            <p class="cover-figure-label">wisudawan</p>
           </div>
         </div>
       </section>
 
-      <!-- GRADUATE PROFILE SLIDE -->
+      <!-- GRADUATE PROFILE SLIDE (Ultra-Clean Stage Focus) -->
       <section id="graduateSlide" class="graduate-slide" aria-label="Profil wisudawan">
         <!-- Left: Formal Portrait -->
-        <figure class="col-portrait">
+        <div class="col-portrait">
           <div class="portrait-frame">
-            <img id="gradPhoto" src="assets/photos/photo_01.jpg" width="600" height="800" alt="" fetchpriority="high" />
+            <img id="gradPhoto" src="assets/photos/photo_02.jpg" width="600" height="800" alt="" fetchpriority="high" />
             <div id="gradPhotoFallback" class="photo-fallback hidden" aria-hidden="true">
               <span id="gradInitials">WW</span>
             </div>
           </div>
-          <figcaption class="portrait-caption">
-            <span id="gradNim" class="caption-nim">24.92.0646</span>
-            <span id="gradProdi" class="caption-prodi">S1 Kewirausahaan</span>
-          </figcaption>
-        </figure>
+        </div>
 
-        <!-- Center: Graduate Name & Business -->
+        <!-- Center: Pure Name, Prodi & Business -->
         <div class="col-info">
           <div class="person-block">
-            <h1 id="gradName" class="grad-name">Ahmad Kholis Husnain</h1>
+            <h1 id="gradName" class="grad-name">Nandana Zada Abiproya</h1>
+            <div class="person-sub">
+              <span id="gradProdi" class="sub-prodi">S1 Informatika</span>
+              <span id="gradNim" class="sub-nim">23.11.5515</span>
+            </div>
           </div>
 
           <div class="section-rule" aria-hidden="true"></div>
 
           <div class="business-block">
-            <div class="business-title-row">
-              <h2 id="gradUsaha" class="usaha-name">Alamah Temu</h2>
-              <span id="gradBidang" class="bidang-pill">Makanan dan Minuman</span>
-            </div>
-            <p id="gradDeskripsi" class="usaha-desc">Deskripsi singkat usaha rintisan mahasiswa Universitas AMIKOM Yogyakarta.</p>
-            <dl id="gradMeta" class="business-meta"></dl>
+            <h2 id="gradUsaha" class="usaha-name">Joglo Media Web Development</h2>
+            <span id="gradBidang" class="bidang-pill">Jasa, Pariwisata, dan Perdagangan</span>
           </div>
         </div>
 
         <!-- Right: Business Poster -->
         <div class="col-poster" id="colPoster">
           <button type="button" class="poster-well" id="posterCard" aria-label="Perbesar poster usaha">
-            <img id="gradPoster" src="assets/posters/poster_01.jpg" width="800" height="1000" alt="" />
-            <div id="gradPosterFallback" class="poster-fallback hidden">
-              <span>Poster belum tersedia</span>
-            </div>
+            <img id="gradPoster" src="assets/posters/poster_02.png" width="800" height="1000" alt="" />
           </button>
         </div>
       </section>
@@ -92,27 +83,27 @@
         <div class="cover-grid">
           <div class="cover-copy">
             <h1 class="cover-title">Selamat dan sukses</h1>
-            <p class="cover-subtitle">Seluruh wisudawan wirausaha Universitas AMIKOM Yogyakarta telah ditampilkan.</p>
+            <p class="cover-subtitle">Wisudawan Wirausaha Universitas AMIKOM Yogyakarta</p>
             <div class="cover-actions">
               <button type="button" id="btnBackCover" class="btn btn-primary">Kembali ke awal</button>
             </div>
           </div>
           <div class="cover-metric">
-            <div id="closingCount" class="cover-figure">44</div>
-            <p class="cover-figure-label">karya usaha muda</p>
+            <div id="closingCount" class="cover-figure">42</div>
+            <p class="cover-figure-label">wisudawan</p>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Bottom Progress Bar (scaleX transform only) -->
+    <!-- Minimal Bottom Progress Line -->
     <div class="stage-progress" aria-hidden="true">
       <div id="stageProgressFill" class="stage-progress-fill"></div>
     </div>
 
     <!-- Blackout Overlay -->
     <div id="blackoutOverlay" class="blackout-overlay hidden">
-      <p class="blackout-hint">Mode layar gelap, tekan B untuk kembali</p>
+      <p class="blackout-hint">Layar gelap, tekan B untuk kembali</p>
     </div>
 
     <!-- Poster Zoom Lightbox -->
@@ -120,65 +111,41 @@
       <div class="poster-modal-backdrop" id="posterModalBackdrop"></div>
       <div class="poster-modal-content">
         <button type="button" id="closePosterModal" class="modal-close" aria-label="Tutup poster">Tutup</button>
-        <img id="posterModalImg" src="assets/posters/poster_01.jpg" width="900" height="1200" alt="" />
+        <img id="posterModalImg" src="assets/posters/poster_02.png" width="900" height="1200" alt="" />
         <p id="posterModalCaption" class="poster-modal-caption"></p>
       </div>
     </div>
 
-    <!-- Auto-Hiding Operator HUD Bar -->
+    <!-- Minimal Auto-Hiding Operator HUD -->
     <nav id="operatorHud" class="operator-hud" aria-label="Kontrol operator">
-      <div class="hud-group">
-        <button type="button" id="btnCover" class="hud-btn">Cover</button>
-        <button type="button" id="btnPrev" class="hud-btn">Sebelumnya</button>
-        <button type="button" id="btnNext" class="hud-btn btn-primary">Berikutnya</button>
-      </div>
-      <div class="hud-sep" aria-hidden="true"></div>
-      <div class="hud-group">
-        <button type="button" id="btnDrawer" class="hud-btn">Daftar</button>
-        <button type="button" id="btnLayout" class="hud-btn">Poster aktif</button>
-        <button type="button" id="btnBlackout" class="hud-btn">Layar gelap</button>
-        <button type="button" id="btnFullscreen" class="hud-btn">Layar penuh</button>
-        <button type="button" id="btnOpenConsole" class="hud-btn hud-btn-outline">Panel operator</button>
-      </div>
+      <button type="button" id="btnPrev" class="hud-btn">Sebelumnya</button>
+      <button type="button" id="btnNext" class="hud-btn btn-primary">Berikutnya</button>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <button type="button" id="btnDrawer" class="hud-btn">Daftar</button>
+      <button type="button" id="btnFullscreen" class="hud-btn">Layar penuh</button>
+      <button type="button" id="btnOpenConsole" class="hud-btn">Panel operator</button>
     </nav>
 
-    <!-- Quick Jump / Search Drawer -->
+    <!-- Quick Jump Drawer -->
     <aside id="jumpDrawer" class="jump-drawer hidden" aria-label="Daftar wisudawan">
       <div class="drawer-header">
-        <div>
-          <h2 class="drawer-title">Daftar wisudawan</h2>
-          <p class="drawer-sub">Pilih nama untuk langsung tampil di layar utama.</p>
-        </div>
+        <h2 class="drawer-title">Urutan wisudawan</h2>
         <button type="button" id="closeDrawer" class="hud-btn">Tutup</button>
       </div>
 
       <div class="drawer-controls">
         <label class="sr-only" for="searchInput">Cari wisudawan</label>
-        <input id="searchInput" name="search" type="search" placeholder="Cari nama, NIM, prodi, atau usaha" autocomplete="off" />
-        <div class="drawer-sort-row">
-          <label class="sr-only" for="sortSelect">Urutkan daftar</label>
-          <select id="sortSelect" name="sort">
-            <option value="original">Urutan spreadsheet</option>
-            <option value="name">Urut nama A sampai Z</option>
-            <option value="prodi">Urut program studi</option>
-            <option value="usaha">Urut nama usaha</option>
-          </select>
-          <label class="csv-upload-btn" for="csvFileInput">
-            Import CSV
-            <input id="csvFileInput" type="file" accept=".csv" hidden />
-          </label>
-        </div>
+        <input id="searchInput" name="search" type="search" placeholder="Cari nama, NIM, atau usaha" autocomplete="off" />
       </div>
 
       <div id="drawerList" class="drawer-list"></div>
 
       <div class="drawer-footer">
-        <span>Panah kanan / Spasi: Berikutnya</span>
-        <span>Panah kiri: Sebelumnya</span>
+        <span>Spasi / Panah: Geser</span>
         <span>G: Cari</span>
+        <span>L: Poster</span>
         <span>B: Gelap</span>
-        <span>F: Layar penuh</span>
-        <span>H: Bar</span>
+        <span>F: Fullscreen</span>
       </div>
     </aside>
   </div>
@@ -215,17 +182,10 @@
         </div>
       </section>
 
-      <section class="console-right" aria-label="Antrean wisudawan">
+      <section class="console-right" aria-label="Urutan MC">
         <div class="console-list-bar">
           <label class="sr-only" for="cSearchInput">Cari wisudawan</label>
           <input id="cSearchInput" name="console-search" type="search" placeholder="Cari nama, NIM, atau usaha" autocomplete="off" />
-          <label class="sr-only" for="cSortSelect">Urutkan daftar</label>
-          <select id="cSortSelect" name="console-sort">
-            <option value="original">Urutan spreadsheet</option>
-            <option value="name">Urut nama A sampai Z</option>
-            <option value="prodi">Urut program studi</option>
-            <option value="usaha">Urut nama usaha</option>
-          </select>
         </div>
         <div id="cQueueList" class="console-queue-list"></div>
       </section>
