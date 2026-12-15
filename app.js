@@ -5,6 +5,8 @@
   const params = new URLSearchParams(window.location.search);
   const isObsStage = document.body.classList.contains('obs-mode') || params.get('mode') === 'obs';
   const isTransparent = params.get('bg') === 'transparent';
+  const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  const isLocalServer = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
   if (isObsStage && isTransparent) {
     document.body.classList.add('obs-transparent');
@@ -20,8 +22,9 @@
   };
 
   let obsPopup = null;
+  let sseConnected = false;
 
-  // Triple sync: BroadcastChannel + localStorage + direct window.postMessage (works even on file://)
+  // Browser-to-browser fallback sync (BroadcastChannel + localStorage + postMessage)
   let channel = null;
   try {
     channel = new BroadcastChannel('wisuda_obs_sync_v3');
@@ -29,8 +32,19 @@
     channel = null;
   }
 
+  function pushToLocalServer(payload) {
+    if (!isHttp || !isLocalServer) return;
+    fetch('/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+  }
+
   function broadcastState() {
     const payload = { type: 'WISUDA_STATE', ...state, ts: Date.now() };
+    pushToLocalServer(payload);
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (e) {}
@@ -54,10 +68,39 @@
   function applyRemoteState(incoming) {
     if (!incoming || typeof incoming.index !== 'number') return;
     const prevIdx = state.index;
+    const prevPoster = state.showPoster;
+    const prevBlackout = state.blackout;
+
     state.index = Math.max(-1, Math.min(graduates.length - 1, incoming.index));
     if (typeof incoming.showPoster === 'boolean') state.showPoster = incoming.showPoster;
     if (typeof incoming.blackout === 'boolean') state.blackout = incoming.blackout;
-    render(state.index !== prevIdx);
+
+    if (state.index !== prevIdx || state.showPoster !== prevPoster || state.blackout !== prevBlackout) {
+      render(state.index !== prevIdx);
+    }
+  }
+
+  // Connect to local SSE server (works across OBS Browser Source, Chrome, Edge, any window!)
+  function connectSSE() {
+    if (!isHttp || !isLocalServer || typeof EventSource === 'undefined') return;
+    try {
+      const es = new EventSource('/api/events');
+      es.onopen = () => {
+        sseConnected = true;
+        if (!isObsStage) render(false);
+      };
+      es.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          applyRemoteState(data);
+        } catch (e) {}
+      };
+      es.onerror = () => {
+        sseConnected = false;
+        es.close();
+        setTimeout(connectSSE, 1500);
+      };
+    } catch (e) {}
   }
 
   if (channel) {
@@ -152,7 +195,7 @@
 
   function nextSlide() {
     if (state.index >= graduates.length - 1) {
-      goTo(-1); // Loop cleanly back to Standby after last graduate
+      goTo(-1);
     } else {
       goTo(state.index + 1);
     }
@@ -284,11 +327,13 @@
     renderPreviewCard(nextBox, state.index + 1);
 
     if (statusEl) {
-      statusEl.textContent = state.blackout
+      const liveText = state.blackout
         ? 'Layar gelap'
         : state.index < 0
-          ? 'Standby aktif'
+          ? 'Standby'
           : `Live ${String(state.index + 1).padStart(2, '0')} / ${graduates.length}`;
+      const syncTag = sseConnected ? 'Server OBS aktif' : (isHttp ? 'Browser sync' : 'Gunakan START-WISUDA.bat');
+      statusEl.textContent = `${liveText}, ${syncTag}`;
     }
     if (btnLayout) btnLayout.textContent = state.showPoster ? 'Poster: aktif' : 'Poster: mati';
     if (btnBlackout) btnBlackout.textContent = state.blackout ? 'Layar gelap: aktif' : 'Layar gelap';
@@ -341,8 +386,8 @@
       document.getElementById('cBtnOpenStage').onclick = () => {
         const url = getStageUrl();
         obsPopup = window.open(url, 'WisudaOBSStage', 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
-        setTimeout(broadcastState, 600);
-        setTimeout(broadcastState, 1500);
+        setTimeout(broadcastState, 500);
+        setTimeout(broadcastState, 1200);
       };
 
       const copyBtn = document.getElementById('cBtnCopyLink');
@@ -360,13 +405,11 @@
         }
       };
     } else if (window.opener && !window.opener.closed) {
-      // Request current state immediately on load
       try {
         window.opener.postMessage({ type: 'WISUDA_REQUEST_STATE' }, '*');
       } catch (e) {}
     }
 
-    // Keyboard shortcuts (work from Operator Deck, or Stage if focused)
     window.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) || '';
       const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -397,15 +440,18 @@
     });
   }
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (saved && typeof saved.index === 'number') {
-      state.index = Math.max(-1, Math.min(graduates.length - 1, saved.index));
-      if (typeof saved.showPoster === 'boolean') state.showPoster = saved.showPoster;
-      if (typeof saved.blackout === 'boolean') state.blackout = saved.blackout;
-    }
-  } catch (e) {}
+  if (!isLocalServer) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved.index === 'number') {
+        state.index = Math.max(-1, Math.min(graduates.length - 1, saved.index));
+        if (typeof saved.showPoster === 'boolean') state.showPoster = saved.showPoster;
+        if (typeof saved.blackout === 'boolean') state.blackout = saved.blackout;
+      }
+    } catch (e) {}
+  }
 
   bindEvents();
+  connectSSE();
   render(false);
 })();
