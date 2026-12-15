@@ -1,8 +1,8 @@
 (function () {
+  document.documentElement.classList.add('js');
   const STORAGE_KEY = 'wisuda_wirausaha_state_v1';
   const isConsoleMode = new URLSearchParams(window.location.search).get('mode') === 'operator';
 
-  // Data state
   let originalData = Array.isArray(window.WISUDA_DATA) ? window.WISUDA_DATA.slice() : [];
   let graduates = originalData.slice();
 
@@ -63,7 +63,6 @@
     }
   });
 
-  // Helpers
   function getInitials(name) {
     return (name || 'WW')
       .split(/\s+/)
@@ -177,6 +176,14 @@
     broadcastState();
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   // ==========================================
   // STAGE VIEW RENDERING
   // ==========================================
@@ -188,6 +195,7 @@
     closingSlide: document.getElementById('closingSlide'),
     slideCounter: document.getElementById('slideCounter'),
     totalGraduatesCount: document.getElementById('totalGraduatesCount'),
+    closingCount: document.getElementById('closingCount'),
     stageProgressFill: document.getElementById('stageProgressFill'),
     blackoutOverlay: document.getElementById('blackoutOverlay'),
     gradPhoto: document.getElementById('gradPhoto'),
@@ -200,10 +208,9 @@
     gradBidang: document.getElementById('gradBidang'),
     gradUsaha: document.getElementById('gradUsaha'),
     gradDeskripsi: document.getElementById('gradDeskripsi'),
-    gradChips: document.getElementById('gradChips'),
+    gradMeta: document.getElementById('gradMeta'),
     gradPoster: document.getElementById('gradPoster'),
     gradPosterFallback: document.getElementById('gradPosterFallback'),
-    colPoster: document.getElementById('colPoster'),
     posterCard: document.getElementById('posterCard'),
     posterModal: document.getElementById('posterModal'),
     posterModalImg: document.getElementById('posterModalImg'),
@@ -217,8 +224,9 @@
 
   function renderStage(animate = false) {
     el.totalGraduatesCount.textContent = String(graduates.length);
+    if (el.closingCount) el.closingCount.textContent = String(graduates.length);
     el.blackoutOverlay.classList.toggle('hidden', !state.blackout);
-    el.btnLayout.textContent = state.showPoster ? 'Poster: On' : 'Poster: Off';
+    el.btnLayout.textContent = state.showPoster ? 'Poster aktif' : 'Poster mati';
 
     el.coverSlide.classList.remove('active');
     el.graduateSlide.classList.remove('active');
@@ -226,48 +234,50 @@
 
     if (state.index < 0) {
       el.coverSlide.classList.add('active');
-      el.slideCounter.textContent = 'STANDBY';
-      el.stageProgressFill.style.width = '0%';
+      el.slideCounter.textContent = 'Standby';
+      el.stageProgressFill.style.transform = 'scaleX(0)';
     } else if (state.index >= graduates.length) {
       el.closingSlide.classList.add('active');
-      el.slideCounter.textContent = 'SELESAI';
-      el.stageProgressFill.style.width = '100%';
+      el.slideCounter.textContent = 'Selesai';
+      el.stageProgressFill.style.transform = 'scaleX(1)';
     } else {
       const g = graduates[state.index];
       const numStr = String(state.index + 1).padStart(2, '0');
       const totalStr = String(graduates.length).padStart(2, '0');
+      const ratio = (state.index + 1) / Math.max(1, graduates.length);
 
       el.slideCounter.textContent = `${numStr} / ${totalStr}`;
-      el.stageProgressFill.style.width = `${((state.index + 1) / graduates.length) * 100}%`;
+      el.stageProgressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
 
-      el.gradNumber.textContent = `#${numStr}`;
       el.gradName.textContent = g.nama;
       el.gradNim.textContent = g.nim;
       el.gradProdi.textContent = g.prodi;
-      el.gradUsaha.textContent = g.namaUsaha || '-';
+      el.gradUsaha.textContent = g.namaUsaha || 'Usaha Mandiri';
       el.gradBidang.textContent = g.bidangUsaha || 'Wirausaha';
       el.gradDeskripsi.textContent = g.deskripsi || 'Usaha rintisan mahasiswa wirausaha Universitas AMIKOM Yogyakarta.';
       el.gradInitials.textContent = getInitials(g.nama);
 
-      // Build clean info chips (Medsos, Website, Legalitas)
-      el.gradChips.innerHTML = '';
-      const chips = [];
+      // Build clean metadata definition list
+      el.gradMeta.innerHTML = '';
+      const metaItems = [];
       if (g.medsos) {
         const cleanMed = g.medsos.replace(/https?:\/\/(www\.)?/gi, '').slice(0, 42);
-        chips.push({ label: 'Medsos', val: cleanMed });
+        metaItems.push({ label: 'Media sosial', val: cleanMed });
       }
       if (g.website) {
         const cleanWeb = g.website.replace(/https?:\/\/(www\.)?/gi, '').slice(0, 36);
-        chips.push({ label: 'Web', val: cleanWeb });
+        metaItems.push({ label: 'Website', val: cleanWeb });
       }
       if (g.legalitas) {
-        chips.push({ label: 'Legalitas', val: g.legalitas });
+        metaItems.push({ label: 'Legalitas', val: g.legalitas });
       }
-      chips.slice(0, 3).forEach((c) => {
-        const span = document.createElement('span');
-        span.className = 'info-chip';
-        span.innerHTML = `<strong>${c.label}:</strong> ${escapeHtml(c.val)}`;
-        el.gradChips.appendChild(span);
+
+      el.gradMeta.classList.toggle('hidden', metaItems.length === 0);
+      metaItems.slice(0, 3).forEach((m) => {
+        const pair = document.createElement('div');
+        pair.className = 'meta-pair';
+        pair.innerHTML = `<dt>${escapeHtml(m.label)}</dt><dd>${escapeHtml(m.val)}</dd>`;
+        el.gradMeta.appendChild(pair);
       });
 
       // Photo
@@ -278,7 +288,6 @@
       el.graduateSlide.classList.toggle('no-poster', !state.showPoster || !hasPoster);
       if (state.showPoster && hasPoster) {
         setImageWithFallback(el.gradPoster, el.gradPosterFallback, g.posterLocal, g.posterFallback, () => {
-          // If poster fails completely, switch to clean 2-col layout automatically
           el.graduateSlide.classList.add('no-poster');
         });
       }
@@ -296,29 +305,20 @@
     if (drawerOpen) renderDrawerList();
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  // Drawer list
   function renderDrawerList() {
     const q = (el.searchInput.value || '').trim().toLowerCase();
     el.drawerList.innerHTML = '';
 
-    // Cover shortcut
     if (!q) {
       const coverBtn = document.createElement('button');
+      coverBtn.type = 'button';
       coverBtn.className = `drawer-item ${state.index === -1 ? 'active' : ''}`;
       coverBtn.innerHTML = `
         <div class="drawer-item-info">
-          <div class="drawer-item-name">Halaman Cover / Standby</div>
+          <div class="drawer-item-name">Halaman cover</div>
           <div class="drawer-item-sub">Tampilan pembuka sebelum wisudawan pertama</div>
         </div>
-        <span class="drawer-item-num">COVER</span>
+        <span class="drawer-item-num">00</span>
       `;
       coverBtn.onclick = () => { goTo(-1); toggleDrawer(false); };
       el.drawerList.appendChild(coverBtn);
@@ -329,15 +329,16 @@
       if (q && !hay.includes(q)) return;
 
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = `drawer-item ${state.index === idx ? 'active' : ''}`;
       const thumbSrc = getPhotoSrc(g);
       btn.innerHTML = `
-        <img class="drawer-thumb" src="${escapeHtml(thumbSrc)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+        <img class="drawer-thumb" src="${escapeHtml(thumbSrc)}" width="40" height="50" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
         <div class="drawer-item-info">
           <div class="drawer-item-name">${escapeHtml(g.nama)}</div>
-          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)} • ${escapeHtml(g.prodi)}</div>
+          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)}, ${escapeHtml(g.prodi)}</div>
         </div>
-        <span class="drawer-item-num">#${String(idx + 1).padStart(2, '0')}</span>
+        <span class="drawer-item-num">${String(idx + 1).padStart(2, '0')}</span>
       `;
       btn.onclick = () => {
         goTo(idx);
@@ -366,7 +367,7 @@
     if (!src) return;
     posterModalOpen = true;
     el.posterModalImg.src = src;
-    el.posterModalCaption.textContent = `${g.namaUsaha} — ${g.nama}`;
+    el.posterModalCaption.textContent = `${g.namaUsaha}, ${g.nama}`;
     el.posterModal.classList.remove('hidden');
   }
 
@@ -375,7 +376,6 @@
     if (el.posterModal) el.posterModal.classList.add('hidden');
   }
 
-  // HUD Auto-Hide
   function showHudTemporarily() {
     if (isConsoleMode || hudPinnedHidden) return;
     el.operatorHud.classList.remove('hud-hidden');
@@ -406,8 +406,8 @@
     if (idx < 0) {
       container.innerHTML = `
         <div class="preview-meta">
-          <h3>Halaman Cover / Standby</h3>
-          <p>Wisuda Wirausaha — AMIKOM</p>
+          <h3>Halaman cover</h3>
+          <p>Wisuda Wirausaha, Universitas AMIKOM Yogyakarta</p>
           <span>Siap memulai presentasi</span>
         </div>
       `;
@@ -416,7 +416,7 @@
     if (idx >= graduates.length) {
       container.innerHTML = `
         <div class="preview-meta">
-          <h3>Halaman Penutup</h3>
+          <h3>Halaman penutup</h3>
           <p>Semua wisudawan telah ditampilkan</p>
           <span>Selesai (${graduates.length} wisudawan)</span>
         </div>
@@ -426,11 +426,11 @@
     const g = graduates[idx];
     const num = String(idx + 1).padStart(2, '0');
     container.innerHTML = `
-      <img src="${escapeHtml(getPhotoSrc(g))}" alt="" onerror="this.style.visibility='hidden'" />
+      <img src="${escapeHtml(getPhotoSrc(g))}" width="74" height="96" alt="" onerror="this.style.visibility='hidden'" />
       <div class="preview-meta">
-        <h3>#${num} ${escapeHtml(g.nama)}</h3>
+        <h3>${num}. ${escapeHtml(g.nama)}</h3>
         <p>${escapeHtml(g.namaUsaha)}</p>
-        <span>${escapeHtml(g.nim)} • ${escapeHtml(g.prodi)}</span>
+        <span>${escapeHtml(g.nim)}, ${escapeHtml(g.prodi)}</span>
       </div>
     `;
   }
@@ -447,9 +447,12 @@
     const statusEl = document.getElementById('consoleStatus');
     if (statusEl) {
       statusEl.textContent = state.blackout
-        ? 'LAYAR SEDANG GELAP (BLACKOUT)'
-        : `Tersinkronisasi • ${state.index < 0 ? 'Cover' : state.index >= graduates.length ? 'Penutup' : `Slide ${state.index + 1}/${graduates.length}`}`;
-      statusEl.style.color = state.blackout ? '#f87171' : '#86efac';
+        ? 'Layar sedang gelap'
+        : state.index < 0
+          ? 'Cover aktif'
+          : state.index >= graduates.length
+            ? 'Penutup aktif'
+            : `Slide ${state.index + 1} dari ${graduates.length}`;
     }
 
     queueList.innerHTML = '';
@@ -458,14 +461,15 @@
       if (q && !hay.includes(q)) return;
 
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = `drawer-item ${state.index === idx ? 'active' : ''}`;
       btn.innerHTML = `
-        <img class="drawer-thumb" src="${escapeHtml(getPhotoSrc(g))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+        <img class="drawer-thumb" src="${escapeHtml(getPhotoSrc(g))}" width="40" height="50" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
         <div class="drawer-item-info">
           <div class="drawer-item-name">${escapeHtml(g.nama)}</div>
-          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)} • ${escapeHtml(g.prodi)}</div>
+          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)}, ${escapeHtml(g.prodi)}</div>
         </div>
-        <span class="drawer-item-num">#${String(idx + 1).padStart(2, '0')}</span>
+        <span class="drawer-item-num">${String(idx + 1).padStart(2, '0')}</span>
       `;
       btn.onclick = () => goTo(idx);
       queueList.appendChild(btn);
@@ -481,7 +485,7 @@
   }
 
   // ==========================================
-  // CSV IMPORT (If spreadsheet updated later)
+  // CSV IMPORT
   // ==========================================
   function parseCSVText(str) {
     const rows = [];
@@ -542,20 +546,19 @@
         originalData = parsed;
         state.index = -1;
         applySort(state.sortBy);
-        alert(`Berhasil memuat ${parsed.length} data wisudawan dari CSV!`);
       }
     };
     reader.readAsText(file, 'utf-8');
   }
 
   // ==========================================
-  // EVENT LISTENERS & KEYBOARD SHORTCUTS
+  // EVENT LISTENERS
   // ==========================================
   function bindEvents() {
     if (isConsoleMode) {
       el.stageApp.classList.add('hidden');
       el.consoleApp.classList.remove('hidden');
-      document.title = 'Panel Operator — Wisuda Wirausaha';
+      document.title = 'Panel Operator, Wisuda Wirausaha';
 
       document.getElementById('cBtnCover').onclick = () => goTo(-1);
       document.getElementById('cBtnPrev').onclick = prevSlide;
@@ -565,6 +568,10 @@
       document.getElementById('cSearchInput').oninput = renderConsole;
       document.getElementById('cSortSelect').onchange = (e) => applySort(e.target.value);
     } else {
+      document.getElementById('btnStart').onclick = () => goTo(0);
+      document.getElementById('btnCoverList').onclick = () => toggleDrawer(true);
+      document.getElementById('btnBackCover').onclick = () => goTo(-1);
+
       document.getElementById('btnCover').onclick = () => goTo(-1);
       document.getElementById('btnPrev').onclick = prevSlide;
       document.getElementById('btnNext').onclick = nextSlide;
@@ -602,7 +609,6 @@
       showHudTemporarily();
     }
 
-    // Global keyboard navigation
     window.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) || '';
       const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -656,7 +662,6 @@
     });
   }
 
-  // Restore saved state if available (great when opening Operator Console)
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved && typeof saved.index === 'number') {
