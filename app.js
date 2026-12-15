@@ -1,32 +1,36 @@
 (function () {
   document.documentElement.classList.add('js');
-  const STORAGE_KEY = 'wisuda_wirausaha_state_v2';
-  const isConsoleMode = new URLSearchParams(window.location.search).get('mode') === 'operator';
+
+  const STORAGE_KEY = 'wisuda_obs_state_v3';
+  const params = new URLSearchParams(window.location.search);
+  const isObsStage = document.body.classList.contains('obs-mode') || params.get('mode') === 'obs';
+  const isTransparent = params.get('bg') === 'transparent';
+
+  if (isObsStage && isTransparent) {
+    document.body.classList.add('obs-transparent');
+  }
 
   const graduates = Array.isArray(window.WISUDA_DATA) ? window.WISUDA_DATA.slice() : [];
 
-  // Slide index: -1 = Cover, 0..N-1 = Graduate, N = Closing
+  // index: -1 = Standby Logo, 0..N-1 = Graduate
   let state = {
     index: -1,
     showPoster: true,
     blackout: false,
   };
 
-  let hudPinnedHidden = false;
-  let hudTimer = null;
-  let drawerOpen = false;
-  let posterModalOpen = false;
+  let obsPopup = null;
 
-  // Cross-window sync (BroadcastChannel + localStorage fallback)
+  // Triple sync: BroadcastChannel + localStorage + direct window.postMessage (works even on file://)
   let channel = null;
   try {
-    channel = new BroadcastChannel('wisuda_wirausaha_sync');
+    channel = new BroadcastChannel('wisuda_obs_sync_v3');
   } catch (e) {
     channel = null;
   }
 
   function broadcastState() {
-    const payload = { ...state, ts: Date.now() };
+    const payload = { type: 'WISUDA_STATE', ...state, ts: Date.now() };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (e) {}
@@ -35,14 +39,25 @@
         channel.postMessage(payload);
       } catch (e) {}
     }
+    if (obsPopup && !obsPopup.closed) {
+      try {
+        obsPopup.postMessage(payload, '*');
+      } catch (e) {}
+    }
+    if (window.opener && !window.opener.closed) {
+      try {
+        window.opener.postMessage(payload, '*');
+      } catch (e) {}
+    }
   }
 
   function applyRemoteState(incoming) {
     if (!incoming || typeof incoming.index !== 'number') return;
-    state.index = Math.max(-1, Math.min(graduates.length, incoming.index));
+    const prevIdx = state.index;
+    state.index = Math.max(-1, Math.min(graduates.length - 1, incoming.index));
     if (typeof incoming.showPoster === 'boolean') state.showPoster = incoming.showPoster;
     if (typeof incoming.blackout === 'boolean') state.blackout = incoming.blackout;
-    render();
+    render(state.index !== prevIdx);
   }
 
   if (channel) {
@@ -53,6 +68,13 @@
       try {
         applyRemoteState(JSON.parse(ev.newValue));
       } catch (e) {}
+    }
+  });
+  window.addEventListener('message', (ev) => {
+    if (ev.data && ev.data.type === 'WISUDA_STATE') {
+      applyRemoteState(ev.data);
+    } else if (ev.data && ev.data.type === 'WISUDA_REQUEST_STATE' && !isObsStage) {
+      broadcastState();
     }
   });
 
@@ -112,36 +134,6 @@
     });
   }
 
-  function goTo(newIdx) {
-    const clamped = Math.max(-1, Math.min(graduates.length, newIdx));
-    if (clamped === state.index && !state.blackout) return;
-    state.index = clamped;
-    state.blackout = false;
-    closePosterModal();
-    render(true);
-    broadcastState();
-  }
-
-  function nextSlide() {
-    goTo(state.index + 1);
-  }
-
-  function prevSlide() {
-    goTo(state.index - 1);
-  }
-
-  function toggleBlackout() {
-    state.blackout = !state.blackout;
-    render();
-    broadcastState();
-  }
-
-  function togglePosterLayout() {
-    state.showPoster = !state.showPoster;
-    render();
-    broadcastState();
-  }
-
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -150,200 +142,109 @@
       .replace(/"/g, '&quot;');
   }
 
-  // ==========================================
-  // STAGE VIEW RENDERING
-  // ==========================================
-  const el = {
-    stageApp: document.getElementById('stageApp'),
-    consoleApp: document.getElementById('consoleApp'),
-    coverSlide: document.getElementById('coverSlide'),
-    graduateSlide: document.getElementById('graduateSlide'),
-    closingSlide: document.getElementById('closingSlide'),
-    slideCounter: document.getElementById('slideCounter'),
-    totalGraduatesCount: document.getElementById('totalGraduatesCount'),
-    closingCount: document.getElementById('closingCount'),
-    stageProgressFill: document.getElementById('stageProgressFill'),
-    blackoutOverlay: document.getElementById('blackoutOverlay'),
-    gradPhoto: document.getElementById('gradPhoto'),
-    gradPhotoFallback: document.getElementById('gradPhotoFallback'),
-    gradInitials: document.getElementById('gradInitials'),
-    gradNim: document.getElementById('gradNim'),
-    gradProdi: document.getElementById('gradProdi'),
-    gradName: document.getElementById('gradName'),
-    gradBidang: document.getElementById('gradBidang'),
-    gradUsaha: document.getElementById('gradUsaha'),
-    gradPoster: document.getElementById('gradPoster'),
-    posterCard: document.getElementById('posterCard'),
-    posterModal: document.getElementById('posterModal'),
-    posterModalImg: document.getElementById('posterModalImg'),
-    posterModalCaption: document.getElementById('posterModalCaption'),
-    operatorHud: document.getElementById('operatorHud'),
-    jumpDrawer: document.getElementById('jumpDrawer'),
-    searchInput: document.getElementById('searchInput'),
-    drawerList: document.getElementById('drawerList'),
-  };
+  function goTo(newIdx) {
+    const clamped = Math.max(-1, Math.min(graduates.length - 1, newIdx));
+    state.index = clamped;
+    state.blackout = false;
+    render(true);
+    broadcastState();
+  }
 
-  function renderStage(animate = false) {
-    const totalStr = String(graduates.length).padStart(2, '0');
-    el.totalGraduatesCount.textContent = String(graduates.length);
-    if (el.closingCount) el.closingCount.textContent = String(graduates.length);
-    el.blackoutOverlay.classList.toggle('hidden', !state.blackout);
+  function nextSlide() {
+    if (state.index >= graduates.length - 1) {
+      goTo(-1); // Loop cleanly back to Standby after last graduate
+    } else {
+      goTo(state.index + 1);
+    }
+  }
 
-    el.coverSlide.classList.remove('active');
-    el.graduateSlide.classList.remove('active');
-    el.closingSlide.classList.remove('active');
+  function prevSlide() {
+    goTo(state.index - 1);
+  }
+
+  function toggleBlackout() {
+    state.blackout = !state.blackout;
+    render(false);
+    broadcastState();
+  }
+
+  function togglePosterLayout() {
+    state.showPoster = !state.showPoster;
+    render(false);
+    broadcastState();
+  }
+
+  // ==========================================
+  // OBS STAGE RENDERING (stage.html)
+  // ==========================================
+  function renderObsStage(animate = false) {
+    const standbyView = document.getElementById('standbyView');
+    const graduateView = document.getElementById('graduateView');
+    const broadcastBug = document.getElementById('broadcastBug');
+    const blackoutOverlay = document.getElementById('blackoutOverlay');
+
+    blackoutOverlay.classList.toggle('hidden', !state.blackout);
 
     if (state.index < 0) {
-      el.coverSlide.classList.add('active');
-      el.slideCounter.textContent = `00 / ${totalStr}`;
-      el.stageProgressFill.style.transform = 'scaleX(0)';
-    } else if (state.index >= graduates.length) {
-      el.closingSlide.classList.add('active');
-      el.slideCounter.textContent = `${totalStr} / ${totalStr}`;
-      el.stageProgressFill.style.transform = 'scaleX(1)';
-    } else {
-      const g = graduates[state.index];
-      const numStr = String(state.index + 1).padStart(2, '0');
-      const ratio = (state.index + 1) / Math.max(1, graduates.length);
-
-      el.slideCounter.textContent = `${numStr} / ${totalStr}`;
-      el.stageProgressFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
-
-      el.gradName.textContent = g.nama;
-      el.gradNim.textContent = g.nim;
-      el.gradProdi.textContent = g.prodi;
-      el.gradUsaha.textContent = g.namaUsaha || 'Usaha Mandiri';
-      el.gradBidang.textContent = g.bidangUsaha || 'Wirausaha';
-      el.gradBidang.classList.toggle('hidden', !g.bidangUsaha);
-      el.gradInitials.textContent = getInitials(g.nama);
-
-      setImageWithFallback(el.gradPhoto, el.gradPhotoFallback, g.photoLocal, g.photoFallback);
-
-      const hasPoster = Boolean(g.posterLocal || g.posterFallback);
-      el.graduateSlide.classList.toggle('no-poster', !state.showPoster || !hasPoster);
-      if (state.showPoster && hasPoster) {
-        setImageWithFallback(el.gradPoster, null, g.posterLocal, g.posterFallback, () => {
-          el.graduateSlide.classList.add('no-poster');
-        });
-      }
-
-      el.graduateSlide.classList.add('active');
-      if (animate) {
-        el.graduateSlide.classList.remove('animating');
-        void el.graduateSlide.offsetWidth;
-        el.graduateSlide.classList.add('animating');
-      }
-
-      preloadNeighbors(state.index);
+      standbyView.classList.add('active');
+      graduateView.classList.remove('active');
+      broadcastBug.classList.remove('visible');
+      return;
     }
 
-    if (drawerOpen) renderDrawerList();
-  }
-
-  function renderDrawerList() {
-    const q = (el.searchInput.value || '').trim().toLowerCase();
-    el.drawerList.innerHTML = '';
-
-    if (!q) {
-      const coverBtn = document.createElement('button');
-      coverBtn.type = 'button';
-      coverBtn.className = `drawer-item ${state.index === -1 ? 'active' : ''}`;
-      coverBtn.innerHTML = `
-        <div class="drawer-item-info">
-          <div class="drawer-item-name">Halaman cover</div>
-          <div class="drawer-item-sub">Tampilan pembuka</div>
-        </div>
-        <span class="drawer-item-num">00</span>
-      `;
-      coverBtn.onclick = () => { goTo(-1); toggleDrawer(false); };
-      el.drawerList.appendChild(coverBtn);
-    }
-
-    graduates.forEach((g, idx) => {
-      const hay = `${g.nama} ${g.nim} ${g.prodi} ${g.namaUsaha} ${g.bidangUsaha}`.toLowerCase();
-      if (q && !hay.includes(q)) return;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `drawer-item ${state.index === idx ? 'active' : ''}`;
-      const thumbSrc = getPhotoSrc(g);
-      btn.innerHTML = `
-        <img class="drawer-thumb" src="${escapeHtml(thumbSrc)}" width="40" height="50" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
-        <div class="drawer-item-info">
-          <div class="drawer-item-name">${escapeHtml(g.nama)}</div>
-          <div class="drawer-item-sub">${escapeHtml(g.namaUsaha)}</div>
-        </div>
-        <span class="drawer-item-num">${String(idx + 1).padStart(2, '0')}</span>
-      `;
-      btn.onclick = () => {
-        goTo(idx);
-        toggleDrawer(false);
-      };
-      el.drawerList.appendChild(btn);
-    });
-  }
-
-  function toggleDrawer(force) {
-    drawerOpen = typeof force === 'boolean' ? force : !drawerOpen;
-    el.jumpDrawer.classList.toggle('hidden', !drawerOpen);
-    if (drawerOpen) {
-      renderDrawerList();
-      setTimeout(() => {
-        el.searchInput.focus();
-        el.searchInput.select();
-      }, 30);
-    }
-  }
-
-  function openPosterModal() {
-    if (state.index < 0 || state.index >= graduates.length) return;
     const g = graduates[state.index];
-    const src = getPosterSrc(g);
-    if (!src) return;
-    posterModalOpen = true;
-    el.posterModalImg.src = src;
-    el.posterModalCaption.textContent = `${g.namaUsaha}, ${g.nama}`;
-    el.posterModal.classList.remove('hidden');
-  }
+    standbyView.classList.remove('active');
+    broadcastBug.classList.add('visible');
 
-  function closePosterModal() {
-    posterModalOpen = false;
-    if (el.posterModal) el.posterModal.classList.add('hidden');
-  }
+    document.getElementById('gradName').textContent = g.nama;
+    document.getElementById('gradProdi').textContent = g.prodi;
+    document.getElementById('gradNim').textContent = g.nim;
+    document.getElementById('gradUsaha').textContent = g.namaUsaha || 'Usaha Mandiri';
 
-  function showHudTemporarily() {
-    if (isConsoleMode || hudPinnedHidden) return;
-    el.operatorHud.classList.remove('hud-hidden');
-    el.stageApp.classList.remove('cursor-hidden');
-    clearTimeout(hudTimer);
-    hudTimer = setTimeout(() => {
-      if (!drawerOpen && !posterModalOpen) {
-        el.operatorHud.classList.add('hud-hidden');
-        if (document.fullscreenElement) {
-          el.stageApp.classList.add('cursor-hidden');
-        }
-      }
-    }, 2500);
-  }
+    const bidangEl = document.getElementById('gradBidang');
+    bidangEl.textContent = g.bidangUsaha || '';
+    bidangEl.classList.toggle('hidden', !g.bidangUsaha);
 
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
+    document.getElementById('gradInitials').textContent = getInitials(g.nama);
+    setImageWithFallback(
+      document.getElementById('gradPhoto'),
+      document.getElementById('gradPhotoFallback'),
+      g.photoLocal,
+      g.photoFallback
+    );
+
+    const hasPoster = Boolean(g.posterLocal || g.posterFallback);
+    graduateView.classList.toggle('no-poster', !state.showPoster || !hasPoster);
+    if (state.showPoster && hasPoster) {
+      setImageWithFallback(
+        document.getElementById('gradPoster'),
+        null,
+        g.posterLocal,
+        g.posterFallback,
+        () => graduateView.classList.add('no-poster')
+      );
     }
+
+    graduateView.classList.add('active');
+    if (animate) {
+      graduateView.classList.remove('animating');
+      void graduateView.offsetWidth;
+      graduateView.classList.add('animating');
+    }
+
+    preloadNeighbors(state.index);
   }
 
   // ==========================================
-  // OPERATOR CONSOLE VIEW
+  // OPERATOR CONTROL DECK RENDERING (index.html)
   // ==========================================
   function renderPreviewCard(container, idx) {
     if (idx < 0) {
       container.innerHTML = `
         <div class="preview-meta">
-          <h3>Halaman cover</h3>
-          <p>Wisuda Wirausaha</p>
-          <span>Siap memulai presentasi</span>
+          <h2>Layar Standby</h2>
+          <p>Logo Universitas AMIKOM Yogyakarta</p>
+          <span>Siap menampilkan wisudawan #01</span>
         </div>
       `;
       return;
@@ -351,9 +252,9 @@
     if (idx >= graduates.length) {
       container.innerHTML = `
         <div class="preview-meta">
-          <h3>Halaman penutup</h3>
-          <p>Semua wisudawan telah ditampilkan</p>
-          <span>Selesai (${graduates.length} wisudawan)</span>
+          <h3>Selesai (Kembali ke Standby)</h3>
+          <p>Seluruh 42 wisudawan sudah tampil</p>
+          <span>Tekan Berikutnya untuk kembali ke Standby</span>
         </div>
       `;
       return;
@@ -370,25 +271,27 @@
     `;
   }
 
-  function renderConsole() {
+  function renderOperatorDeck() {
     const liveBox = document.getElementById('cLiveContent');
     const nextBox = document.getElementById('cNextContent');
     const queueList = document.getElementById('cQueueList');
+    const statusEl = document.getElementById('consoleStatus');
+    const btnLayout = document.getElementById('cBtnLayout');
+    const btnBlackout = document.getElementById('cBtnBlackout');
     const q = (document.getElementById('cSearchInput')?.value || '').trim().toLowerCase();
 
     renderPreviewCard(liveBox, state.index);
     renderPreviewCard(nextBox, state.index + 1);
 
-    const statusEl = document.getElementById('consoleStatus');
     if (statusEl) {
       statusEl.textContent = state.blackout
         ? 'Layar gelap'
         : state.index < 0
-          ? 'Cover aktif'
-          : state.index >= graduates.length
-            ? 'Penutup aktif'
-            : `Slide ${state.index + 1} dari ${graduates.length}`;
+          ? 'Standby aktif'
+          : `Live ${String(state.index + 1).padStart(2, '0')} / ${graduates.length}`;
     }
+    if (btnLayout) btnLayout.textContent = state.showPoster ? 'Poster: aktif' : 'Poster: mati';
+    if (btnBlackout) btnBlackout.textContent = state.blackout ? 'Layar gelap: aktif' : 'Layar gelap';
 
     queueList.innerHTML = '';
     graduates.forEach((g, idx) => {
@@ -412,69 +315,63 @@
   }
 
   function render(animate = false) {
-    if (isConsoleMode) {
-      renderConsole();
+    if (isObsStage) {
+      renderObsStage(animate);
     } else {
-      renderStage(animate);
+      renderOperatorDeck();
     }
   }
 
-  // ==========================================
-  // EVENTS & SHORTCUTS
-  // ==========================================
-  function bindEvents() {
-    if (isConsoleMode) {
-      el.stageApp.classList.add('hidden');
-      el.consoleApp.classList.remove('hidden');
-      document.title = 'Panel Operator, Wisuda Wirausaha';
+  function getStageUrl() {
+    const base = window.location.href.split('?')[0].split('#')[0];
+    if (base.endsWith('/')) return `${base}stage.html`;
+    if (base.endsWith('index.html')) return base.replace(/index\.html$/, 'stage.html');
+    return `${base.replace(/\/[^/]*$/, '')}/stage.html`;
+  }
 
-      document.getElementById('cBtnCover').onclick = () => goTo(-1);
+  function bindEvents() {
+    if (!isObsStage) {
+      document.getElementById('cBtnStandby').onclick = () => goTo(-1);
       document.getElementById('cBtnPrev').onclick = prevSlide;
       document.getElementById('cBtnNext').onclick = nextSlide;
       document.getElementById('cBtnBlackout').onclick = toggleBlackout;
       document.getElementById('cBtnLayout').onclick = togglePosterLayout;
-      document.getElementById('cSearchInput').oninput = renderConsole;
-    } else {
-      document.getElementById('btnStart').onclick = () => goTo(0);
-      document.getElementById('btnBackCover').onclick = () => goTo(-1);
-      document.getElementById('btnPrev').onclick = prevSlide;
-      document.getElementById('btnNext').onclick = nextSlide;
-      document.getElementById('btnDrawer').onclick = () => toggleDrawer();
-      document.getElementById('closeDrawer').onclick = () => toggleDrawer(false);
-      document.getElementById('btnFullscreen').onclick = toggleFullscreen;
-      document.getElementById('btnOpenConsole').onclick = () => {
-        const url = `${window.location.href.split('?')[0]}?mode=operator`;
-        window.open(url, 'WisudaOperatorConsole', 'width=1180,height=740');
+      document.getElementById('cSearchInput').oninput = renderOperatorDeck;
+
+      document.getElementById('cBtnOpenStage').onclick = () => {
+        const url = getStageUrl();
+        obsPopup = window.open(url, 'WisudaOBSStage', 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
+        setTimeout(broadcastState, 600);
+        setTimeout(broadcastState, 1500);
       };
 
-      el.posterCard.onclick = openPosterModal;
-      document.getElementById('closePosterModal').onclick = closePosterModal;
-      document.getElementById('posterModalBackdrop').onclick = closePosterModal;
-
-      el.searchInput.oninput = renderDrawerList;
-      el.searchInput.onkeydown = (e) => {
-        if (e.key === 'Enter') {
-          const first = el.drawerList.querySelector('.drawer-item');
-          if (first) first.click();
-        } else if (e.key === 'Escape') {
-          toggleDrawer(false);
+      const copyBtn = document.getElementById('cBtnCopyLink');
+      copyBtn.onclick = () => {
+        const url = getStageUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            copyBtn.textContent = 'Link tersalin';
+            setTimeout(() => { copyBtn.textContent = 'Salin link OBS'; }, 1800);
+          }).catch(() => {
+            window.prompt('Salin link khusus OBS ini:', url);
+          });
+        } else {
+          window.prompt('Salin link khusus OBS ini:', url);
         }
       };
-
-      window.addEventListener('mousemove', showHudTemporarily);
-      window.addEventListener('touchstart', showHudTemporarily);
-      showHudTemporarily();
+    } else if (window.opener && !window.opener.closed) {
+      // Request current state immediately on load
+      try {
+        window.opener.postMessage({ type: 'WISUDA_REQUEST_STATE' }, '*');
+      } catch (e) {}
     }
 
+    // Keyboard shortcuts (work from Operator Deck, or Stage if focused)
     window.addEventListener('keydown', (e) => {
       const tag = (e.target && e.target.tagName) || '';
       const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-
       if (isTyping) {
-        if (e.key === 'Escape') {
-          e.target.blur();
-          if (drawerOpen) toggleDrawer(false);
-        }
+        if (e.key === 'Escape') e.target.blur();
         return;
       }
 
@@ -487,34 +384,15 @@
       } else if (e.key === 'Home') {
         e.preventDefault();
         goTo(-1);
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        goTo(graduates.length - 1);
       } else if (e.key === 'b' || e.key === 'B') {
         e.preventDefault();
         toggleBlackout();
       } else if (e.key === 'l' || e.key === 'L') {
         e.preventDefault();
         togglePosterLayout();
-      } else if (!isConsoleMode && (e.key === 'f' || e.key === 'F')) {
+      } else if (!isObsStage && e.key === '/') {
         e.preventDefault();
-        toggleFullscreen();
-      } else if (!isConsoleMode && (e.key === 'g' || e.key === 'G' || e.key === '/')) {
-        e.preventDefault();
-        toggleDrawer(true);
-      } else if (!isConsoleMode && (e.key === 'p' || e.key === 'P')) {
-        e.preventDefault();
-        if (posterModalOpen) closePosterModal();
-        else openPosterModal();
-      } else if (!isConsoleMode && (e.key === 'h' || e.key === 'H')) {
-        e.preventDefault();
-        hudPinnedHidden = !hudPinnedHidden;
-        el.operatorHud.classList.toggle('hud-hidden', hudPinnedHidden);
-        if (!hudPinnedHidden) showHudTemporarily();
-      } else if (e.key === 'Escape') {
-        if (posterModalOpen) closePosterModal();
-        else if (drawerOpen) toggleDrawer(false);
-        else if (state.blackout) toggleBlackout();
+        document.getElementById('cSearchInput')?.focus();
       }
     });
   }
@@ -522,12 +400,12 @@
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved && typeof saved.index === 'number') {
-      state.index = Math.max(-1, Math.min(graduates.length, saved.index));
+      state.index = Math.max(-1, Math.min(graduates.length - 1, saved.index));
       if (typeof saved.showPoster === 'boolean') state.showPoster = saved.showPoster;
       if (typeof saved.blackout === 'boolean') state.blackout = saved.blackout;
     }
   } catch (e) {}
 
   bindEvents();
-  render();
+  render(false);
 })();

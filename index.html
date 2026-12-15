@@ -3,195 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Presentasi panggung Wisuda Wirausaha Universitas AMIKOM Yogyakarta." />
-  <title>Wisuda Wirausaha, Universitas AMIKOM Yogyakarta</title>
+  <meta name="description" content="Panel kontrol operator OBS untuk Wisuda Wirausaha Universitas AMIKOM Yogyakarta." />
+  <title>Panel Operator, Wisuda Wirausaha AMIKOM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=Outfit:wght@300;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- PRESENTATION STAGE VIEW -->
-  <div id="stageApp" class="stage-app">
-    <header class="stage-header">
-      <div class="brand-lockup">
-        <img class="brand-logo" src="assets/logo-amikom.png" width="1024" height="365" alt="Universitas AMIKOM Yogyakarta" />
-        <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-wordmark">Wisuda Wirausaha</span>
-      </div>
-      <div id="slideCounter" class="slide-counter" role="status" aria-live="polite">00 / 42</div>
-    </header>
-
-    <main id="slideViewport" class="slide-viewport">
-      <!-- COVER / STANDBY SLIDE -->
-      <section id="coverSlide" class="cover-slide active" aria-label="Halaman pembuka">
-        <div class="cover-grid">
-          <div class="cover-copy">
-            <h1 class="cover-title">Wisuda Wirausaha</h1>
-            <p class="cover-subtitle">Universitas AMIKOM Yogyakarta</p>
-            <div class="cover-actions">
-              <button type="button" id="btnStart" class="btn btn-primary">Mulai presentasi</button>
-            </div>
-          </div>
-
-          <div class="cover-metric">
-            <div id="totalGraduatesCount" class="cover-figure">42</div>
-            <p class="cover-figure-label">wisudawan</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- GRADUATE PROFILE SLIDE (Ultra-Clean Stage Focus) -->
-      <section id="graduateSlide" class="graduate-slide" aria-label="Profil wisudawan">
-        <!-- Left: Formal Portrait -->
-        <div class="col-portrait">
-          <div class="portrait-frame">
-            <img id="gradPhoto" src="assets/photos/photo_02.jpg" width="600" height="800" alt="" fetchpriority="high" />
-            <div id="gradPhotoFallback" class="photo-fallback hidden" aria-hidden="true">
-              <span id="gradInitials">WW</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Center: Pure Name, Prodi & Business -->
-        <div class="col-info">
-          <div class="person-block">
-            <h1 id="gradName" class="grad-name">Nandana Zada Abiproya</h1>
-            <div class="person-sub">
-              <span id="gradProdi" class="sub-prodi">S1 Informatika</span>
-              <span id="gradNim" class="sub-nim">23.11.5515</span>
-            </div>
-          </div>
-
-          <div class="section-rule" aria-hidden="true"></div>
-
-          <div class="business-block">
-            <h2 id="gradUsaha" class="usaha-name">Joglo Media Web Development</h2>
-            <span id="gradBidang" class="bidang-pill">Jasa, Pariwisata, dan Perdagangan</span>
-          </div>
-        </div>
-
-        <!-- Right: Business Poster -->
-        <div class="col-poster" id="colPoster">
-          <button type="button" class="poster-well" id="posterCard" aria-label="Perbesar poster usaha">
-            <img id="gradPoster" src="assets/posters/poster_02.png" width="800" height="1000" alt="" />
-          </button>
-        </div>
-      </section>
-
-      <!-- CLOSING SLIDE -->
-      <section id="closingSlide" class="cover-slide" aria-label="Halaman penutup">
-        <div class="cover-grid">
-          <div class="cover-copy">
-            <h1 class="cover-title">Selamat dan sukses</h1>
-            <p class="cover-subtitle">Wisudawan Wirausaha Universitas AMIKOM Yogyakarta</p>
-            <div class="cover-actions">
-              <button type="button" id="btnBackCover" class="btn btn-primary">Kembali ke awal</button>
-            </div>
-          </div>
-          <div class="cover-metric">
-            <div id="closingCount" class="cover-figure">42</div>
-            <p class="cover-figure-label">wisudawan</p>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Minimal Bottom Progress Line -->
-    <div class="stage-progress" aria-hidden="true">
-      <div id="stageProgressFill" class="stage-progress-fill"></div>
-    </div>
-
-    <!-- Blackout Overlay -->
-    <div id="blackoutOverlay" class="blackout-overlay hidden">
-      <p class="blackout-hint">Layar gelap, tekan B untuk kembali</p>
-    </div>
-
-    <!-- Poster Zoom Lightbox -->
-    <div id="posterModal" class="poster-modal hidden" role="dialog" aria-modal="true" aria-label="Poster usaha">
-      <div class="poster-modal-backdrop" id="posterModalBackdrop"></div>
-      <div class="poster-modal-content">
-        <button type="button" id="closePosterModal" class="modal-close" aria-label="Tutup poster">Tutup</button>
-        <img id="posterModalImg" src="assets/posters/poster_02.png" width="900" height="1200" alt="" />
-        <p id="posterModalCaption" class="poster-modal-caption"></p>
-      </div>
-    </div>
-
-    <!-- Minimal Auto-Hiding Operator HUD -->
-    <nav id="operatorHud" class="operator-hud" aria-label="Kontrol operator">
-      <button type="button" id="btnPrev" class="hud-btn">Sebelumnya</button>
-      <button type="button" id="btnNext" class="hud-btn btn-primary">Berikutnya</button>
-      <span class="hud-sep" aria-hidden="true"></span>
-      <button type="button" id="btnDrawer" class="hud-btn">Daftar</button>
-      <button type="button" id="btnFullscreen" class="hud-btn">Layar penuh</button>
-      <button type="button" id="btnOpenConsole" class="hud-btn">Panel operator</button>
-    </nav>
-
-    <!-- Quick Jump Drawer -->
-    <aside id="jumpDrawer" class="jump-drawer hidden" aria-label="Daftar wisudawan">
-      <div class="drawer-header">
-        <h2 class="drawer-title">Urutan wisudawan</h2>
-        <button type="button" id="closeDrawer" class="hud-btn">Tutup</button>
-      </div>
-
-      <div class="drawer-controls">
-        <label class="sr-only" for="searchInput">Cari wisudawan</label>
-        <input id="searchInput" name="search" type="search" placeholder="Cari nama, NIM, atau usaha" autocomplete="off" />
-      </div>
-
-      <div id="drawerList" class="drawer-list"></div>
-
-      <div class="drawer-footer">
-        <span>Spasi / Panah: Geser</span>
-        <span>G: Cari</span>
-        <span>L: Poster</span>
-        <span>B: Gelap</span>
-        <span>F: Fullscreen</span>
-      </div>
-    </aside>
-  </div>
-
-  <!-- OPERATOR CONSOLE MODE (Dual-screen ?mode=operator) -->
-  <div id="consoleApp" class="console-app hidden">
+<body class="operator-mode">
+  <div id="consoleApp" class="console-app">
     <header class="console-header">
       <div class="console-title-group">
         <img class="console-logo" src="assets/logo-amikom.png" width="1024" height="365" alt="Universitas AMIKOM Yogyakarta" />
+        <span class="brand-divider" aria-hidden="true"></span>
         <h1 class="console-heading">Panel operator</h1>
-        <span id="consoleStatus" class="console-status" role="status">Tersinkronisasi</span>
+        <span id="consoleStatus" class="console-status" role="status" aria-live="polite">Standby</span>
       </div>
+
       <div class="console-header-actions">
-        <button type="button" id="cBtnBlackout" class="hud-btn">Layar gelap</button>
-        <button type="button" id="cBtnLayout" class="hud-btn">Toggle poster</button>
+        <button type="button" id="cBtnCopyLink" class="hud-btn">Salin link OBS</button>
+        <button type="button" id="cBtnOpenStage" class="btn btn-primary">Buka layar OBS</button>
       </div>
     </header>
 
-    <div class="console-body">
+    <main class="console-body">
+      <!-- Left: Live Control Deck -->
       <section class="console-left" aria-label="Kontrol layar aktif">
         <div class="console-panel console-panel-live">
-          <p class="panel-label">Sedang tampil di proyektor</p>
+          <p class="panel-label">Sedang tampil di OBS</p>
           <div id="cLiveContent" class="preview-box"></div>
         </div>
 
         <div class="console-nav-buttons">
-          <button type="button" id="cBtnCover" class="btn btn-secondary">Cover</button>
+          <button type="button" id="cBtnStandby" class="btn btn-secondary">Standby</button>
           <button type="button" id="cBtnPrev" class="btn btn-secondary">Sebelumnya</button>
           <button type="button" id="cBtnNext" class="btn btn-primary">Berikutnya</button>
+        </div>
+
+        <div class="console-toggles">
+          <button type="button" id="cBtnLayout" class="hud-btn hud-btn-outline">Poster: aktif</button>
+          <button type="button" id="cBtnBlackout" class="hud-btn hud-btn-outline">Layar gelap</button>
         </div>
 
         <div class="console-panel">
           <p class="panel-label">Berikutnya</p>
           <div id="cNextContent" class="preview-box compact"></div>
         </div>
+
+        <div class="console-guide">
+          <p class="panel-label">Cara pakai di OBS</p>
+          <ol class="guide-steps">
+            <li>Klik Buka layar OBS untuk membuka window tampilan bersih tanpa kursor.</li>
+            <li>Di OBS, tambahkan Window Capture lalu pilih window OBS Output, Wisuda Wirausaha.</li>
+            <li>Kontrol perpindahan wisudawan dari panel ini (klik nama atau tekan Spasi / Panah).</li>
+          </ol>
+        </div>
       </section>
 
+      <!-- Right: Full 42-Graduate MC Queue -->
       <section class="console-right" aria-label="Urutan MC">
         <div class="console-list-bar">
           <label class="sr-only" for="cSearchInput">Cari wisudawan</label>
-          <input id="cSearchInput" name="console-search" type="search" placeholder="Cari nama, NIM, atau usaha" autocomplete="off" />
+          <input id="cSearchInput" name="console-search" type="search" placeholder="Cari nama, NIM, prodi, atau usaha (42 wisudawan)" autocomplete="off" />
         </div>
         <div id="cQueueList" class="console-queue-list"></div>
       </section>
-    </div>
+    </main>
   </div>
 
   <script src="data.js"></script>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Layar output OBS bersih untuk panggung Wisuda Wirausaha Universitas AMIKOM Yogyakarta." />
+  <title>OBS Output, Wisuda Wirausaha AMIKOM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=Outfit:wght@300;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="obs-mode">
+  <main id="stageApp" class="stage-app obs-stage" aria-live="polite">
+    <!-- Broadcast Corner Bug (Top Left) -->
+    <div class="broadcast-bug" id="broadcastBug">
+      <img class="bug-logo" src="assets/logo-amikom.png" width="1024" height="365" alt="Universitas AMIKOM Yogyakarta" />
+      <span class="bug-divider" aria-hidden="true"></span>
+      <span class="bug-title">Wisuda Wirausaha</span>
+    </div>
+
+    <!-- STANDBY / IDLE LED BACKDROP (Not a PPT Cover) -->
+    <section id="standbyView" class="standby-view active" aria-label="Layar standby">
+      <img class="standby-logo" src="assets/logo-amikom.png" width="1024" height="365" alt="Universitas AMIKOM Yogyakarta" />
+      <div class="standby-rule" aria-hidden="true"></div>
+      <h1 class="standby-title">Wisuda Wirausaha</h1>
+    </section>
+
+    <!-- LIVE GRADUATE BROADCAST GRAPHIC -->
+    <section id="graduateView" class="graduate-view" aria-label="Tampilan wisudawan">
+      <div class="col-portrait">
+        <div class="portrait-frame">
+          <img id="gradPhoto" src="assets/photos/photo_02.jpg" width="600" height="800" alt="" fetchpriority="high" />
+          <div id="gradPhotoFallback" class="photo-fallback hidden" aria-hidden="true">
+            <span id="gradInitials">WW</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-info">
+        <div class="person-block">
+          <h1 id="gradName" class="grad-name">Nandana Zada Abiproya</h1>
+          <div class="person-sub">
+            <span id="gradProdi" class="sub-prodi">S1 Informatika</span>
+            <span id="gradNim" class="sub-nim">23.11.5515</span>
+          </div>
+        </div>
+
+        <div class="section-rule" aria-hidden="true"></div>
+
+        <div class="business-block">
+          <h2 id="gradUsaha" class="usaha-name">Joglo Media Web Development</h2>
+          <span id="gradBidang" class="bidang-pill">Jasa, Pariwisata, dan Perdagangan</span>
+        </div>
+      </div>
+
+      <div class="col-poster" id="colPoster">
+        <div class="poster-frame">
+          <img id="gradPoster" src="assets/posters/poster_02.png" width="800" height="1000" alt="" />
+        </div>
+      </div>
+    </section>
+
+    <!-- BLACKOUT OVERLAY -->
+    <div id="blackoutOverlay" class="blackout-overlay hidden" aria-hidden="true"></div>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
