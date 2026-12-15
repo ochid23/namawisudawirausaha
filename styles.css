@@ -3,33 +3,33 @@
 /* Hallmark · waive 23 · AMIKOM violet surface tokens (--color-field, --color-paper) form the broadcast LED stage under committed posture · user requested dominant AMIKOM purple for graduation display */
 
 :root {
-  /* AMIKOM Royal Purple Broadcast Palette (OKLCH, hue 294) */
-  --color-paper: oklch(14% 0.055 294);
-  --color-paper-2: oklch(20% 0.08 294);
-  --color-paper-3: oklch(26% 0.1 294);
-  --color-field: oklch(34% 0.175 294);
-  --color-field-deep: oklch(22% 0.12 294);
+  /* Exact AMIKOM Event Purple Palette (#4E2E8F -> OKLCH hue 289) */
+  --color-paper: oklch(34% 0.155 289);
+  --color-paper-2: oklch(28% 0.135 289);
+  --color-paper-3: oklch(42% 0.17 289);
+  --color-field: oklch(41% 0.17 289);
+  --color-field-deep: oklch(37% 0.165 289);
 
-  --color-ink: oklch(97% 0.012 296);
-  --color-ink-2: oklch(86% 0.04 296);
-  --color-muted: oklch(72% 0.06 296);
+  --color-ink: oklch(98% 0.008 290);
+  --color-ink-2: oklch(91% 0.025 290);
+  --color-muted: oklch(81% 0.05 290);
 
-  --color-rule: oklch(32% 0.08 294);
-  --color-rule-2: oklch(48% 0.12 294);
+  --color-rule: oklch(49% 0.13 289);
+  --color-rule-2: oklch(62% 0.13 289);
 
-  --color-accent: oklch(58% 0.23 294);
-  --color-accent-deep: oklch(50% 0.21 294);
-  --color-accent-soft: oklch(28% 0.115 294);
-  --color-accent-ink: oklch(98% 0.008 296);
-  --color-focus: oklch(80% 0.16 294);
+  --color-accent: oklch(56% 0.21 289);
+  --color-accent-deep: oklch(48% 0.19 289);
+  --color-accent-soft: oklch(30% 0.135 289);
+  --color-accent-ink: oklch(98% 0.008 290);
+  --color-focus: oklch(88% 0.12 290);
 
-  --color-surface-pill: oklch(97% 0.012 296);
-  --color-surface-pill-hover: oklch(91% 0.025 296);
-  --color-surface-pill-ink: oklch(21% 0.09 294);
+  --color-surface-pill: oklch(98% 0.008 290);
+  --color-surface-pill-hover: oklch(92% 0.025 290);
+  --color-surface-pill-ink: oklch(32% 0.15 289);
 
-  --color-blackout: oklch(6% 0.02 294);
-  --color-inset-ring: oklch(97% 0.02 296 / 0.16);
-  --color-selection: oklch(58% 0.23 294 / 0.35);
+  --color-blackout: oklch(8% 0.02 289);
+  --color-inset-ring: oklch(98% 0.015 290 / 0.22);
+  --color-selection: oklch(80% 0.14 290 / 0.35);
 
   /* Typography */
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
