@@ -162,7 +162,7 @@ body {
   max-width: var(--container-max);
   margin-inline: auto;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
   padding: var(--space-xl) var(--space-2xl) 0;
@@ -171,26 +171,32 @@ body {
 
 .brand-lockup {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-md);
   min-width: 0;
+}
+
+.brand-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+}
+
+.brand-divider {
+  width: var(--rule-hair);
+  height: var(--space-lg);
+  background-color: var(--color-rule-2);
+  flex-shrink: 0;
 }
 
 .brand-wordmark {
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: var(--tracking-display);
-  color: var(--color-ink);
+  color: var(--color-ink-2);
   white-space: nowrap;
-}
-
-.brand-inst {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .slide-counter {
@@ -864,6 +870,13 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-md);
+}
+
+.console-logo {
+  height: 28px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
 }
 
 .console-heading {
