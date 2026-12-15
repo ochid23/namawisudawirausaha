@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wisuda Wirausaha — Presentasi Operator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- PRESENTATION STAGE VIEW (Default) -->
+  <div id="stageApp" class="stage-app">
+    <!-- Decorative Ceremonial Background -->
+    <div class="bg-layer">
+      <div class="bg-glow bg-glow-1"></div>
+      <div class="bg-glow bg-glow-2"></div>
+      <div class="bg-grid"></div>
+      <div class="bg-frame"></div>
+    </div>
+
+    <!-- Top Ceremonial Header -->
+    <header class="stage-header">
+      <div class="brand-badge">
+        <span class="brand-dot"></span>
+        <span class="brand-title">WISUDA WIRAUSAHA</span>
+        <span class="brand-sep">•</span>
+        <span class="brand-sub">UNIVERSITAS AMIKOM YOGYAKARTA</span>
+      </div>
+      <div class="header-right">
+        <span id="slideCounter" class="slide-counter">STANDBY</span>
+      </div>
+    </header>
+
+    <!-- Main Slide Viewport -->
+    <main id="slideViewport" class="slide-viewport">
+      <!-- COVER / STANDBY SLIDE -->
+      <section id="coverSlide" class="cover-slide active">
+        <div class="cover-emblem">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 8L4 22L32 36L60 22L32 8Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M14 27V43C14 43 21 50 32 50C43 50 50 43 50 43V27" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 24V40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="56" cy="43" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <p class="cover-kicker">PENGUKUHAN &amp; APRESIASI</p>
+        <h1 class="cover-title">WISUDA WIRAUSAHA</h1>
+        <p class="cover-subtitle">Universitas AMIKOM Yogyakarta</p>
+        <div class="cover-divider"></div>
+        <div class="cover-stats">
+          <div class="cover-stat-pill">
+            <span id="totalGraduatesCount">44</span> Wisudawan Wirausaha
+          </div>
+        </div>
+        <p class="cover-hint">Tekan <kbd>→</kbd> atau <kbd>Spasi</kbd> untuk mulai menampilkan wisudawan</p>
+      </section>
+
+      <!-- GRADUATE PROFILE SLIDE -->
+      <section id="graduateSlide" class="graduate-slide">
+        <!-- Left: Formal Portrait -->
+        <div class="col-portrait">
+          <div class="portrait-card">
+            <div class="portrait-frame">
+              <img id="gradPhoto" src="" alt="Pas Foto Wisudawan" />
+              <div id="gradPhotoFallback" class="photo-fallback hidden">
+                <span id="gradInitials">WW</span>
+              </div>
+            </div>
+            <div class="portrait-meta">
+              <span id="gradNim" class="meta-nim">23.92.0000</span>
+              <span id="gradProdi" class="meta-prodi">S1 Kewirausahaan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Graduate Name & Business Info -->
+        <div class="col-info">
+          <div class="info-top">
+            <div class="number-tag">
+              <span class="tag-label">WISUDAWAN</span>
+              <span id="gradNumber" class="tag-num">#01</span>
+            </div>
+            <h1 id="gradName" class="grad-name">Nama Wisudawan</h1>
+          </div>
+
+          <div class="business-box">
+            <div class="business-header">
+              <span class="business-eyebrow">USAHA YANG DIRINTIS</span>
+              <span id="gradBidang" class="bidang-badge">Makanan dan Minuman</span>
+            </div>
+            <h2 id="gradUsaha" class="usaha-name">Nama Usaha</h2>
+            <p id="gradDeskripsi" class="usaha-desc">Deskripsi singkat usaha...</p>
+
+            <div id="gradChips" class="info-chips"></div>
+          </div>
+        </div>
+
+        <!-- Right: Business Poster -->
+        <div class="col-poster" id="colPoster">
+          <div class="poster-card" id="posterCard" title="Klik atau tekan P untuk perbesar poster">
+            <div class="poster-label">POSTER USAHA</div>
+            <div class="poster-frame">
+              <img id="gradPoster" src="" alt="Poster Usaha" />
+              <div id="gradPosterFallback" class="poster-fallback hidden">
+                <span>Poster Tidak Tersedia</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLOSING SLIDE -->
+      <section id="closingSlide" class="cover-slide">
+        <div class="cover-emblem">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 6L39.5 21.2L56.3 23.6L44.1 35.5L47 52.2L32 44.3L17 52.2L19.9 35.5L7.7 23.6L24.5 21.2L32 6Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="cover-kicker">SELAMAT &amp; SUKSES</p>
+        <h1 class="cover-title">WISUDAWAN WIRAUSAHA</h1>
+        <p class="cover-subtitle">Terus Berkarya, Berinovasi, dan Memberi Dampak Nyata</p>
+        <div class="cover-divider"></div>
+        <p class="cover-hint">Tekan <kbd>Home</kbd> untuk kembali ke halaman awal</p>
+      </section>
+    </main>
+
+    <!-- Progress Bar at Very Bottom -->
+    <div class="stage-progress">
+      <div id="stageProgressFill" class="stage-progress-fill"></div>
+    </div>
+
+    <!-- Blackout Overlay -->
+    <div id="blackoutOverlay" class="blackout-overlay hidden">
+      <div class="blackout-hint">Mode Layar Gelap (Tekan <kbd>B</kbd> untuk kembali)</div>
+    </div>
+
+    <!-- Poster Zoom Lightbox -->
+    <div id="posterModal" class="poster-modal hidden">
+      <div class="poster-modal-backdrop" id="posterModalBackdrop"></div>
+      <div class="poster-modal-content">
+        <button id="closePosterModal" class="modal-close" title="Tutup (Esc / P)">&times;</button>
+        <img id="posterModalImg" src="" alt="Poster Usaha Besar" />
+        <div id="posterModalCaption" class="poster-modal-caption"></div>
+      </div>
+    </div>
+
+    <!-- Auto-Hiding Operator HUD Bar -->
+    <div id="operatorHud" class="operator-hud">
+      <div class="hud-group">
+        <button id="btnCover" class="hud-btn" title="Halaman Cover (Home)">Cover</button>
+        <button id="btnPrev" class="hud-btn hud-btn-primary" title="Sebelumnya (←)">← Prev</button>
+        <button id="btnNext" class="hud-btn hud-btn-primary" title="Berikutnya (→ / Spasi)">Next →</button>
+      </div>
+
+      <div class="hud-group">
+        <button id="btnDrawer" class="hud-btn" title="Cari & Lompat Wisudawan (G / /)">Daftar (G)</button>
+        <button id="btnLayout" class="hud-btn" title="Ubah Tampilan Poster (L)">Poster: On</button>
+        <button id="btnBlackout" class="hud-btn" title="Layar Gelap / Standby (B)">Gelap (B)</button>
+        <button id="btnFullscreen" class="hud-btn" title="Layar Penuh (F)">Fullscreen (F)</button>
+        <button id="btnOpenConsole" class="hud-btn hud-btn-accent" title="Buka Panel Kontrol untuk Layar Laptop (Dual Monitor)">Panel Operator</button>
+      </div>
+    </div>
+
+    <!-- Quick Jump / Search Drawer -->
+    <aside id="jumpDrawer" class="jump-drawer hidden">
+      <div class="drawer-header">
+        <div>
+          <h3>Daftar Wisudawan</h3>
+          <p class="drawer-sub">Klik nama untuk langsung tampil di layar</p>
+        </div>
+        <button id="closeDrawer" class="icon-btn">&times;</button>
+      </div>
+
+      <div class="drawer-controls">
+        <input id="searchInput" type="text" placeholder="Cari nama, NIM, prodi, atau usaha..." autocomplete="off" />
+        <div class="drawer-sort-row">
+          <select id="sortSelect" title="Urutan tampil">
+            <option value="original">Urutan Asli (Spreadsheet)</option>
+            <option value="name">Urut Nama (A-Z)</option>
+            <option value="prodi">Urut Program Studi</option>
+            <option value="usaha">Urut Nama Usaha (A-Z)</option>
+          </select>
+          <label class="csv-upload-btn" title="Ganti data dari file CSV Google Sheet baru">
+            Import CSV
+            <input id="csvFileInput" type="file" accept=".csv" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div id="drawerList" class="drawer-list"></div>
+
+      <div class="drawer-footer">
+        <span><kbd>→</kbd>/<kbd>Spasi</kbd> Next</span>
+        <span><kbd>←</kbd> Prev</span>
+        <span><kbd>G</kbd> Cari</span>
+        <span><kbd>B</kbd> Gelap</span>
+        <span><kbd>F</kbd> Fullscreen</span>
+        <span><kbd>H</kbd> Sembunyikan Bar</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- OPERATOR CONSOLE MODE (Opened via ?mode=operator for dual-screen setup) -->
+  <div id="consoleApp" class="console-app hidden">
+    <header class="console-header">
+      <div class="console-title">
+        <span class="live-dot"></span>
+        <h1>Panel Operator — Wisuda Wirausaha</h1>
+      </div>
+      <div class="console-header-actions">
+        <span id="consoleStatus" class="console-status">Tersinkronisasi dengan Layar Utama</span>
+        <button id="cBtnBlackout" class="c-btn">Layar Gelap (B)</button>
+        <button id="cBtnLayout" class="c-btn">Toggle Poster (L)</button>
+      </div>
+    </header>
+
+    <div class="console-body">
+      <!-- Left: Live & Up Next Controls -->
+      <section class="console-left">
+        <div class="console-card live-card">
+          <div class="card-tag live">SEDANG TAMPIL DI LAYAR</div>
+          <div id="cLiveContent" class="preview-box"></div>
+        </div>
+
+        <div class="console-nav-buttons">
+          <button id="cBtnCover" class="c-nav-btn">Cover</button>
+          <button id="cBtnPrev" class="c-nav-btn c-nav-big">← Sebelumnya</button>
+          <button id="cBtnNext" class="c-nav-btn c-nav-primary c-nav-big">Berikutnya →</button>
+        </div>
+
+        <div class="console-card next-card">
+          <div class="card-tag next">BERIKUTNYA (UP NEXT)</div>
+          <div id="cNextContent" class="preview-box compact"></div>
+        </div>
+      </section>
+
+      <!-- Right: Full Searchable Queue -->
+      <section class="console-right">
+        <div class="console-list-bar">
+          <input id="cSearchInput" type="text" placeholder="Cari wisudawan (nama / NIM / usaha)..." />
+          <select id="cSortSelect">
+            <option value="original">Urutan Asli</option>
+            <option value="name">Nama (A-Z)</option>
+            <option value="prodi">Program Studi</option>
+            <option value="usaha">Nama Usaha (A-Z)</option>
+          </select>
+        </div>
+        <div id="cQueueList" class="console-queue-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
