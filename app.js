@@ -16,11 +16,8 @@
   const graduates = Array.isArray(window.WISUDA_DATA) ? window.WISUDA_DATA.slice() : [];
 
   const PEMAPARAN_SLIDES = [
-    { id: 0, title: 'Cover Pemaparan', sub: 'Logo AMIKOM, Wisuda Wirausaha 2026' },
-    { id: 1, title: 'Pembukaan dan Ringkasan', sub: '42 peserta, 7 program studi, 6 bidang usaha' },
-    { id: 2, title: 'Rekapitulasi Program Studi', sub: 'Kewirausahaan 28, Informatika 6, SI 4, dan 4 prodi lain' },
-    { id: 3, title: 'Rekapitulasi Bidang Usaha', sub: 'Makanan & Minuman 18, Jasa 9, Kreatif 5, Budidaya 4, Manufaktur 3, Digital 3' },
-    { id: 4, title: 'Penutup Pemaparan', sub: 'Dari ide menjadi karya nyata' },
+    { id: 0, title: 'Tabel 1: Program Studi', sub: '7 program studi, total 42 peserta' },
+    { id: 1, title: 'Tabel 2: Bidang Usaha', sub: '6 bidang usaha, total 42 usaha' },
   ];
 
   // Independent states
@@ -244,7 +241,7 @@
 
     blackout.classList.toggle('hidden', !pemaparanState.blackout);
     if (bug) {
-      bug.classList.toggle('visible', pemaparanState.index > 0 && pemaparanState.index < PEMAPARAN_SLIDES.length - 1);
+      bug.classList.add('visible');
     }
 
     slides.forEach((s) => {
@@ -259,7 +256,8 @@
   function goWisuda(idx) {
     wisudaState.index = Math.max(-1, Math.min(graduates.length - 1, idx));
     wisudaState.blackout = false;
-    renderOperator();
+    if (isOperator) renderOperator();
+    if (isWisudaStage) renderWisudaStage(true);
     broadcastWisuda();
   }
 
@@ -274,7 +272,8 @@
   function goPemaparan(idx) {
     pemaparanState.index = Math.max(0, Math.min(PEMAPARAN_SLIDES.length - 1, idx));
     pemaparanState.blackout = false;
-    renderOperator();
+    if (isOperator) renderOperator();
+    if (isPemaparanStage) renderPemaparanStage();
     broadcastPemaparan();
   }
 
@@ -408,8 +407,8 @@
   // BINDINGS & INIT
   // ==========================================
   if (isOperator) {
-    document.getElementById('tabBtnWisuda').onclick = () => { activeTab = 'wisuda'; renderOperator(); };
-    document.getElementById('tabBtnPemaparan').onclick = () => { activeTab = 'pemaparan'; renderOperator(); };
+    document.getElementById('tabBtnWisuda').onclick = (e) => { e.currentTarget.blur(); activeTab = 'wisuda'; renderOperator(); };
+    document.getElementById('tabBtnPemaparan').onclick = (e) => { e.currentTarget.blur(); activeTab = 'pemaparan'; renderOperator(); };
 
     // Wisuda controls
     document.getElementById('cBtnStandby').onclick = () => goWisuda(-1);
@@ -480,7 +479,7 @@
     renderPemaparanStage();
   }
 
-  // Global keyboard shortcuts (control active tab or active stage)
+  // Global keyboard shortcuts (work in Panel Operator, stage.html, AND pemaparan.html)
   window.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) || '';
     const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
@@ -490,11 +489,17 @@
     }
 
     const controlPemaparan = isPemaparanStage || (isOperator && activeTab === 'pemaparan');
-    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
       e.preventDefault();
+      if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+        document.activeElement.blur();
+      }
       if (controlPemaparan) nextPemaparan(); else nextWisuda();
-    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
       e.preventDefault();
+      if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+        document.activeElement.blur();
+      }
       if (controlPemaparan) prevPemaparan(); else prevWisuda();
     } else if (e.key === 'Home') {
       e.preventDefault();

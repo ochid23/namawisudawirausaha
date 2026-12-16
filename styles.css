@@ -336,17 +336,12 @@ body.obs-transparent .obs-stage {
 .deck-data {
   padding-top: var(--space-2xl);
   gap: var(--space-xl);
-}
-
-.deck-data-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
+  max-width: 1180px;
 }
 
 .deck-section-title {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: var(--tracking-display);
@@ -356,91 +351,54 @@ body.obs-transparent .obs-stage {
   min-width: 0;
 }
 
-.deck-insight {
-  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
-  color: var(--color-ink-2);
-  max-width: 68ch;
-  text-wrap: pretty;
-}
-
-.chart-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.chart-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 360px) minmax(0, 1fr) 64px;
-  align-items: center;
-  gap: var(--space-lg);
-  padding: var(--space-sm) 0;
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-}
-
-.chart-rank {
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
   font-family: var(--font-display);
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-md) var(--space-lg);
+  text-align: left;
+  border-bottom: var(--rule-hair) solid var(--color-rule-2);
+}
+
+.data-table thead th {
   font-size: var(--text-base);
-  font-weight: 300;
+  font-weight: 500;
+  color: var(--color-muted);
+  border-bottom: 2px solid var(--color-rule-2);
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  font-size: clamp(1.15rem, 1.7vw, 1.55rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.data-table tfoot td {
+  font-size: clamp(1.3rem, 1.9vw, 1.75rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  border-top: 2px solid var(--color-ink-2);
+  border-bottom: 0;
+  padding-top: var(--space-lg);
+}
+
+.data-table .col-no {
+  width: 84px;
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
 }
 
-.chart-name {
-  font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
-  font-weight: 500;
-  color: var(--color-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.chart-track {
-  width: 100%;
-  height: 14px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-paper-2);
-  overflow: hidden;
-}
-
-.chart-bar {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface-pill);
-  transform-origin: left center;
-}
-
-.chart-val {
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink);
+.data-table .col-num {
+  width: 160px;
   text-align: right;
-}
-
-.chart-total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-top: var(--space-xs);
-}
-
-.chart-total-label {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 500;
-  color: var(--color-ink-2);
-}
-
-.chart-total-val {
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 2.8vw, 2.6rem);
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--color-ink);
 }
 
 /* Live Graduate Broadcast Composition */
