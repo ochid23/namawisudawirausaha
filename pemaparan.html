@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="OBS Output Pemaparan Data Wisuda Wirausaha 2026 Universitas AMIKOM Yogyakarta." />
+  <title>OBS Output Pemaparan, Wisuda Wirausaha AMIKOM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=Outfit:wght@300;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="obs-mode pemaparan-mode">
+  <main id="pemaparanApp" class="stage-app obs-stage" aria-live="polite">
+    <!-- Broadcast Corner Watermark -->
+    <div class="broadcast-bug" id="pemaparanBug">
+      <img class="bug-logo" src="assets/logo-amikom.png" width="1024" height="365" alt="Universitas AMIKOM Yogyakarta" />
+      <span class="bug-divider" aria-hidden="true"></span>
+      <span class="bug-title">Pemaparan Wisuda Wirausaha 2026</span>
+    </div>
+
+    <!-- SLIDE 0: COVER / STANDBY -->
+    <section class="deck-slide standby-view active" data-slide="0" aria-label="Cover pemaparan">
+      <img class="standby-logo" src="assets/logo-amikom.png" width="1024" height="365" alt="Universitas AMIKOM Yogyakarta" />
+      <div class="standby-rule" aria-hidden="true"></div>
+      <h1 class="standby-title">Wisuda Wirausaha 2026</h1>
+      <p class="standby-sub">Pemaparan Rekapitulasi Peserta dan Bidang Usaha</p>
+    </section>
+
+    <!-- SLIDE 1: PEMBUKAAN & RINGKASAN ANGKA -->
+    <section class="deck-slide deck-intro" data-slide="1" aria-label="Pembukaan dan ringkasan">
+      <div class="deck-intro-grid">
+        <div class="deck-intro-copy">
+          <h1 class="deck-headline">Perayaan keberanian mewujudkan karya</h1>
+          <p class="deck-lead">
+            Hari ini bukan sekadar seremoni kelulusan. Hari ini adalah perayaan keberanian mahasiswa untuk melangkah lebih jauh: dari belajar menjadi pelaku usaha, dari menemukan ide menjadi menciptakan peluang, dan dari sekadar bermimpi menjadi berani mewujudkan karya.
+          </p>
+        </div>
+
+        <div class="deck-stats">
+          <div class="stat-row">
+            <span class="stat-figure">42</span>
+            <span class="stat-label">peserta wisuda wirausaha</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-figure">7</span>
+            <span class="stat-label">program studi lintas disiplin</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-figure">6</span>
+            <span class="stat-label">sektor bidang usaha</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: REKAPITULASI PROGRAM STUDI -->
+    <section class="deck-slide deck-data" data-slide="2" aria-label="Rekapitulasi program studi">
+      <div class="deck-data-head">
+        <h1 class="deck-section-title">Rekapitulasi berdasarkan program studi</h1>
+        <p class="deck-insight">Semangat berwirausaha tumbuh lintas disiplin ilmu di lingkungan Universitas AMIKOM Yogyakarta.</p>
+      </div>
+
+      <div class="chart-list">
+        <div class="chart-row">
+          <span class="chart-rank">01</span>
+          <span class="chart-name">S1 Kewirausahaan</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(1);"></div></div>
+          <span class="chart-val">28</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">02</span>
+          <span class="chart-name">S1 Informatika</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.214);"></div></div>
+          <span class="chart-val">6</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">03</span>
+          <span class="chart-name">S1 Sistem Informasi</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.143);"></div></div>
+          <span class="chart-val">4</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">04</span>
+          <span class="chart-name">S1 Ekonomi</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.036);"></div></div>
+          <span class="chart-val">1</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">05</span>
+          <span class="chart-name">S1 Ilmu Komunikasi</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.036);"></div></div>
+          <span class="chart-val">1</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">06</span>
+          <span class="chart-name">S1 Teknik Komputer</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.036);"></div></div>
+          <span class="chart-val">1</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">07</span>
+          <span class="chart-name">S1 Teknologi Informasi</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.036);"></div></div>
+          <span class="chart-val">1</span>
+        </div>
+      </div>
+
+      <div class="chart-total">
+        <span class="chart-total-label">Total peserta Wisuda Wirausaha 2026</span>
+        <span class="chart-total-val">42</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: REKAPITULASI BIDANG USAHA -->
+    <section class="deck-slide deck-data" data-slide="3" aria-label="Rekapitulasi bidang usaha">
+      <div class="deck-data-head">
+        <h1 class="deck-section-title">Rekapitulasi berdasarkan bidang usaha</h1>
+        <p class="deck-insight">Makanan dan Minuman menjadi sektor paling diminati (18 usaha), sementara 24 usaha lainnya tersebar pada 5 sektor lain.</p>
+      </div>
+
+      <div class="chart-list">
+        <div class="chart-row">
+          <span class="chart-rank">01</span>
+          <span class="chart-name">Makanan dan Minuman</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(1);"></div></div>
+          <span class="chart-val">18</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">02</span>
+          <span class="chart-name">Jasa, Pariwisata, dan Perdagangan</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.5);"></div></div>
+          <span class="chart-val">9</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">03</span>
+          <span class="chart-name">Industri Kreatif, Seni, dan Budaya</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.278);"></div></div>
+          <span class="chart-val">5</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">04</span>
+          <span class="chart-name">Budidaya</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.222);"></div></div>
+          <span class="chart-val">4</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">05</span>
+          <span class="chart-name">Manufaktur dan Teknologi Terapan</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.167);"></div></div>
+          <span class="chart-val">3</span>
+        </div>
+        <div class="chart-row">
+          <span class="chart-rank">06</span>
+          <span class="chart-name">Bisnis Digital</span>
+          <div class="chart-track"><div class="chart-bar" style="transform: scaleX(0.167);"></div></div>
+          <span class="chart-val">3</span>
+        </div>
+      </div>
+
+      <div class="chart-total">
+        <span class="chart-total-label">Total unit usaha wisudawan</span>
+        <span class="chart-total-val">42</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: PENUTUP -->
+    <section class="deck-slide standby-view" data-slide="4" aria-label="Penutup pemaparan">
+      <img class="standby-logo" src="assets/logo-amikom.png" width="1024" height="365" alt="Universitas AMIKOM Yogyakarta" />
+      <div class="standby-rule" aria-hidden="true"></div>
+      <h1 class="standby-title">Dari ide menjadi karya nyata</h1>
+      <p class="standby-sub">Selamat kepada 42 Wisudawan Wirausaha Universitas AMIKOM Yogyakarta 2026</p>
+    </section>
+
+    <!-- BLACKOUT OVERLAY -->
+    <div id="pemaparanBlackout" class="blackout-overlay hidden" aria-hidden="true"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
