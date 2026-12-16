@@ -333,17 +333,34 @@ body.obs-transparent .obs-stage {
   color: var(--color-ink-2);
 }
 
-.deck-data {
-  padding-top: var(--space-2xl);
-  gap: var(--space-xl);
+.pemaparan-mode .obs-stage {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: var(--space-lg) var(--space-2xl) var(--space-xl);
+  gap: var(--space-lg);
+}
+
+.pemaparan-mode .broadcast-bug {
+  position: static;
+  width: 100%;
   max-width: 1180px;
+  flex-shrink: 0;
+}
+
+.deck-data {
+  padding-top: 0;
+  gap: var(--space-lg);
+  max-width: 1180px;
+  flex: 1;
+  justify-content: center;
 }
 
 .deck-section-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.4vw, 3.2rem);
+  font-size: clamp(1.75rem, 2.8vw, 2.8rem);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.1;
   letter-spacing: var(--tracking-display);
   color: var(--color-ink);
   text-wrap: balance;
@@ -359,13 +376,13 @@ body.obs-transparent .obs-stage {
 
 .data-table th,
 .data-table td {
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-sm) var(--space-lg);
   text-align: left;
   border-bottom: var(--rule-hair) solid var(--color-rule-2);
 }
 
 .data-table thead th {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-muted);
   border-bottom: 2px solid var(--color-rule-2);
@@ -373,20 +390,20 @@ body.obs-transparent .obs-stage {
 }
 
 .data-table tbody td {
-  font-size: clamp(1.15rem, 1.7vw, 1.55rem);
+  font-size: clamp(1.05rem, 1.5vw, 1.45rem);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
 }
 
 .data-table tfoot td {
-  font-size: clamp(1.3rem, 1.9vw, 1.75rem);
+  font-size: clamp(1.2rem, 1.7vw, 1.65rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
   border-top: 2px solid var(--color-ink-2);
   border-bottom: 0;
-  padding-top: var(--space-lg);
+  padding-top: var(--space-md);
 }
 
 .data-table .col-no {
